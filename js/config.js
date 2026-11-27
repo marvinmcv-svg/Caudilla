@@ -5,7 +5,7 @@
   else root.CAUDILLA_CONFIG = c;
 })(typeof self !== "undefined" ? self : this, function () {
   return {
-    siteUrl: "https://caudilla.vercel.app",
+    siteUrl: "https://caudilla-parrilla.vercel.app",
     aiEndpoint: "/api/caudilia",
     // Backend (Supabase) not connected in this version: orders and reservations go to WhatsApp.
     supabaseUrl: "",
