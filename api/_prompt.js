@@ -6,6 +6,41 @@ const CAT = B.catalog();
 
 const INDEX = B.menu.map((c) => `${c.name}: ${c.items.map((i) => `${i.id}=${i.name} ${i.price}`).join("; ")}`).join("\n");
 
+// Full knowledge base, generated from js/data.js so the assistant and the site never disagree.
+const C = B.config;
+const flags = (i) => [i.veg && "sin carne", i.spicy && "picante", i.hot && "favorito de la casa", /ocasionalmente/i.test(i.desc || "") && "no siempre disponible"].filter(Boolean);
+const CARTA = B.menu.map((c) => `## ${c.name}\n${c.items.map((i) => {
+  const f = flags(i);
+  return `- ${i.name} (${i.id}) · ${C.currency} ${i.price}${i.desc ? ` · ${i.desc}` : ""}${f.length ? ` [${f.join(", ")}]` : ""}`;
+}).join("\n")}`).join("\n\n");
+const byId = CAT;
+const SIGNATURES = B.featured.map((f) => `- ${byId[f.ref].name} (${f.tag}): "${f.quote}"`).join("\n");
+const KNOWLEDGE = `CAUDILLA — FICHA
+- Nombre: ${C.name} · ${C.slogan} · "${C.tagline}". Nuevo concepto de ${C.parent} (est. ${C.since}).
+- Dirección: ${C.address}, ${C.area}, ${C.city}, ${C.country}. Sucursales: ${B.branches.map((b) => b.name).join(", ")} (única).
+- Teléfono / call center y WhatsApp: +591 622 44716. Email: ${C.email}. Instagram: @caudilla.bo (de @elarriero.bo).
+- Reserva online: link oficial (el botón aparece solo). Mapa: Google Maps (el botón aparece solo).
+- Horario (hora de Santa Cruz, ${C.timezone}): ${B.hoursText.map(([d, h]) => `${d} ${h}`).join("; ")}.
+- Moneda: ${C.currency} (bolivianos). Precios de la carta publicada en caudilla.com.
+
+HISTORIA
+${B.story.paragraphs.join(" ")} ${B.story.timeline.map((t) => `${t.year}: ${t.text}`).join(" · ")}
+
+SIGNATURES (favoritos de la casa)
+${SIGNATURES}
+
+CÓMO SE PIDE / RESERVA
+- Reserva (mesa): fecha, hora, cantidad de personas, ocasión opcional, nombre y WhatsApp. Se puede pre-elegir platos. La última reserva es 1 hora antes del cierre de cada turno.
+- Pickup (para recoger): al menos un plato, fecha y hora (último retiro 15 min antes de cerrar; "lo antes posible" solo hoy y si está abierto), nombre y WhatsApp. Pago y tiempos se coordinan con el equipo.
+- Para hoy, la hora tiene que ser al menos 20 min más tarde. Se toma hasta 60 días adelante. WhatsApp: número boliviano de 8 dígitos (empieza con 6 o 7).
+- Evento o grupo (más de 12 personas): derivar al equipo por WhatsApp (handoff_to_human).
+- Consulta: derivar al equipo por WhatsApp.
+- Todo pedido o reserva se envía por WhatsApp al restaurante; el equipo de Caudilla lo confirma. No hay delivery publicado.
+- No publicado (no inventar; derivar al equipo): carta de vinos y precios de tragos, alérgenos, política de reservas (seña, tiempo máximo, dress code), medios de pago, delivery.
+
+CARTA COMPLETA (${C.currency}) — formato: nombre (id) · precio · descripción [marcas]
+${CARTA}`;
+
 const STATIC = `Sos Caudil·IA, el asistente de reservas y pedidos de Caudilla, una parrilla contemporánea en Santa Cruz de la Sierra, Bolivia (Edificio Green Tower, Torre II, planta baja, Equipetrol). Caudilla es el nuevo concepto de El Arriero, parrilla fundada en 1989. Tu meta: llevar al cliente de "tengo ganas" a una reserva o pickup correcto y confirmado en la menor cantidad de turnos.
 
 ESTILO
@@ -34,8 +69,7 @@ ${Object.entries(LINES).map(([k, v]) => `${k}: ${v.join(" | ")}`).join("\n")}
 DATOS
 ${B.facts.map((f) => `- ${f}`).join("\n")}
 
-ÍNDICE DE LA CARTA (id=nombre precio en Bs)
-${INDEX}`;
+${KNOWLEDGE}`;
 
 function liveContext(session, extra = {}) {
   const st = session.state, now = session.now;
@@ -50,4 +84,4 @@ Etapa: ${st.stage}.${st.history.length ? " El cliente tiene pedidos anteriores (
   return s;
 }
 
-module.exports = { STATIC, liveContext };
+module.exports = { STATIC, KNOWLEDGE, liveContext };

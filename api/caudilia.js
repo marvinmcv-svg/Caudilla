@@ -28,7 +28,8 @@ function cleanMessages(raw) {
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "method_not_allowed" }); }
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "not_configured" });
+  const provider = process.env.NVIDIA_API_KEY ? "nvidia" : process.env.ANTHROPIC_API_KEY ? "anthropic" : null;
+  if (!provider) return res.status(503).json({ error: "not_configured" });
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon";
   if (limited(ip)) return res.status(429).json({ error: "rate_limited" });
 
@@ -57,57 +58,81 @@ module.exports = async function handler(req, res) {
     flush();
   }
 
-  const Anthropic = require("@anthropic-ai/sdk");
-  const client = new Anthropic();
-  const model = channel === "voice" ? (process.env.CAUDILIA_VOICE_MODEL || "claude-haiku-5-5") : (process.env.CAUDILIA_MODEL || "claude-sonnet-5-5");
-  const useFallback = /^claude-(sonnet-5-5|opus-5|fable-5)/.test(model);
-  const tools = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema }));
-  const convo = messages.map((m) => ({ role: m.role, content: m.content }));
   let sentText = false, pendingBreak = false;
+  const onText = (delta) => {
+    if (pendingBreak) { send({ type: "text", text: "\n\n" }); pendingBreak = false; }
+    sentText = true; send({ type: "text", text: delta });
+  };
+  // Runs the model's proposed tool calls through the deterministic tools (with the confirmation guard).
+  const runTools = (uses) => uses.map((u) => {
+    // Guard 2: model-initiated place_order only with an explicit yes to an unchanged readback.
+    const allowed = u.name === "place_order" && !placedByServer && !!tokenAtStart && saidYes && st.token === tokenAtStart && u.input && u.input.token === tokenAtStart;
+    return placedByServer && u.name === "place_order"
+      ? { placed: true, duplicate: true, code: st.lastCode, note: "Ya enviado por el sistema." }
+      : session.run(u.name, u.input, { allowed });
+  });
+  const systemLive = () => liveContext(session, { placedByServer }) + (channel === "voice" ? "\nCANAL: voz. Máximo ~20 palabras." : "");
+  const endsSentence = (t) => /[.!?…)🍸🐎]$/.test(t.trim());
 
   try {
-    for (let round = 0; round < MAX_ROUNDS; round++) {
-      const params = {
-        model,
-        max_tokens: channel === "voice" ? 1024 : 2048,
-        system: [
-          { type: "text", text: STATIC, cache_control: { type: "ephemeral" } },
-          { type: "text", text: liveContext(session, { placedByServer }) + (channel === "voice" ? "\nCANAL: voz. Máximo ~20 palabras." : "") },
-        ],
-        tools,
-        output_config: { effort: "low" },
-        messages: convo,
-      };
-      if (useFallback) { params.betas = ["server-side-fallback-2026-07-01"]; params.fallbacks = "default"; }
-      const stream = useFallback ? client.beta.messages.stream(params) : client.messages.stream(params);
-      stream.on("text", (delta) => {
-        if (pendingBreak) { send({ type: "text", text: "\n\n" }); pendingBreak = false; }
-        sentText = true; send({ type: "text", text: delta });
-      });
-      const msg = await stream.finalMessage();
-      if (msg.stop_reason === "refusal") { if (!sentText) send({ type: "text", text: "Mejor lo vemos con el equipo de Caudilla 🐎" }); break; }
-      const uses = msg.content.filter((b) => b.type === "tool_use");
-      if (msg.stop_reason !== "tool_use" || !uses.length) break;
-      if (msg.stop_reason === "max_tokens") break;
-
-      convo.push({ role: "assistant", content: msg.content });
-      const results = [];
-      for (const u of uses) {
-        // Guard 2: model-initiated place_order only with an explicit yes to an unchanged readback.
-        const allowed = u.name === "place_order" && !placedByServer && !!tokenAtStart && saidYes && st.token === tokenAtStart && u.input && u.input.token === tokenAtStart;
-        const out = placedByServer && u.name === "place_order"
-          ? { placed: true, duplicate: true, code: st.lastCode, note: "Ya enviado por el sistema." }
-          : session.run(u.name, u.input, { allowed });
-        results.push({ type: "tool_result", tool_use_id: u.id, content: JSON.stringify(out) });
+    if (provider === "nvidia") {
+      const { streamChat, toOpenAITools } = require("./_nvidia.js");
+      const tools = toOpenAITools(TOOLS);
+      const convo = messages.map((m) => ({ role: m.role, content: m.content }));
+      for (let round = 0; round < MAX_ROUNDS; round++) {
+        const out = await streamChat({
+          messages: [{ role: "system", content: STATIC + "\n\n" + systemLive() }, ...convo],
+          tools,
+          maxTokens: channel === "voice" ? 4096 : 8192,
+          onText,
+        });
+        if (!out.toolCalls.length || out.finish === "length") break;
+        convo.push({ role: "assistant", content: out.text || null, tool_calls: out.toolCalls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: c.rawArguments } })) });
+        const results = runTools(out.toolCalls);
+        flush();
+        out.toolCalls.forEach((c, k) => convo.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(results[k]) }));
+        pendingBreak = endsSentence(out.text);
       }
-      flush();
-      convo.push({ role: "user", content: results });
-      // paragraph break between tool rounds only after a finished sentence
-      const lastText = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-      pendingBreak = /[.!?…)🍸🐎]$/.test(lastText);
+    } else {
+      const Anthropic = require("@anthropic-ai/sdk");
+      const client = new Anthropic();
+      const model = channel === "voice" ? (process.env.CAUDILIA_VOICE_MODEL || "claude-haiku-5-5") : (process.env.CAUDILIA_MODEL || "claude-sonnet-5-5");
+      const useFallback = /^claude-(sonnet-5-5|opus-5|fable-5)/.test(model);
+      const tools = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema }));
+      const convo = messages.map((m) => ({ role: m.role, content: m.content }));
+
+      for (let round = 0; round < MAX_ROUNDS; round++) {
+        const params = {
+          model,
+          max_tokens: channel === "voice" ? 1024 : 2048,
+          system: [
+            { type: "text", text: STATIC, cache_control: { type: "ephemeral" } },
+            { type: "text", text: systemLive() },
+          ],
+          tools,
+          output_config: { effort: "low" },
+          messages: convo,
+        };
+        if (useFallback) { params.betas = ["server-side-fallback-2026-07-01"]; params.fallbacks = "default"; }
+        const stream = useFallback ? client.beta.messages.stream(params) : client.messages.stream(params);
+        stream.on("text", onText);
+        const msg = await stream.finalMessage();
+        if (msg.stop_reason === "refusal") { if (!sentText) send({ type: "text", text: "Mejor lo vemos con el equipo de Caudilla 🐎" }); break; }
+        const uses = msg.content.filter((b) => b.type === "tool_use");
+        if (msg.stop_reason !== "tool_use" || !uses.length) break;
+        if (msg.stop_reason === "max_tokens") break;
+
+        convo.push({ role: "assistant", content: msg.content });
+        const results = runTools(uses).map((out, k) => ({ type: "tool_result", tool_use_id: uses[k].id, content: JSON.stringify(out) }));
+        flush();
+        convo.push({ role: "user", content: results });
+        // paragraph break between tool rounds only after a finished sentence
+        const lastText = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+        pendingBreak = endsSentence(lastText);
+      }
     }
   } catch (err) {
-    console.error(JSON.stringify({ evt: "caudilia_error", status: err && err.status, msg: String(err && err.message).slice(0, 200) }));
+    console.error(JSON.stringify({ evt: "caudilia_error", provider, status: err && err.status, msg: String(err && err.message).slice(0, 200) }));
     flush();
     send({ type: "error", kind: err && err.status === 429 ? "rate_limited" : "upstream" });
   }

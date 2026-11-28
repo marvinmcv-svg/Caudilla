@@ -1,0 +1,77 @@
+/* NVIDIA NIM (OpenAI-compatible) streaming client for Caudil·IA.
+ * Endpoint: https://integrate.api.nvidia.com/v1/chat/completions, key from NVIDIA_API_KEY.
+ * Streams text deltas through onText and returns the assembled assistant turn. */
+"use strict";
+
+const NVIDIA_URL = process.env.NVIDIA_BASE_URL || "https://integrate.api.nvidia.com/v1/chat/completions";
+const NVIDIA_MODEL = process.env.NVIDIA_MODEL || "moonshotai/kimi-k3.1-pro";
+
+const toOpenAITools = (tools) => tools.map((t) => ({
+  type: "function",
+  function: { name: t.name, description: t.description, parameters: t.input_schema },
+}));
+
+async function streamChat({ messages, tools, maxTokens, onText, signal }) {
+  const res = await fetch(NVIDIA_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+      Accept: "text/event-stream",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: NVIDIA_MODEL,
+      messages,
+      tools,
+      tool_choice: "auto",
+      max_tokens: maxTokens,
+      seed: 0,
+      stream: true,
+      reasoning_effort: process.env.NVIDIA_REASONING_EFFORT || "low",
+    }),
+    signal,
+  });
+  if (!res.ok || !res.body) {
+    const err = new Error(`nvidia ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    err.status = res.status;
+    throw err;
+  }
+
+  let text = "", finish = null, buf = "";
+  const calls = []; // by index: { id, name, arguments }
+  const decoder = new TextDecoder();
+  const handle = (line) => {
+    if (!line.startsWith("data:")) return;
+    const data = line.slice(5).trim();
+    if (!data || data === "[DONE]") return;
+    let chunk;
+    try { chunk = JSON.parse(data); } catch { return; }
+    const choice = chunk.choices && chunk.choices[0];
+    if (!choice) return;
+    const d = choice.delta || {};
+    if (typeof d.content === "string" && d.content) { text += d.content; onText(d.content); }
+    for (const tc of d.tool_calls || []) {
+      const i = tc.index ?? calls.length;
+      const c = calls[i] || (calls[i] = { id: "", name: "", arguments: "" });
+      if (tc.id) c.id = tc.id;
+      if (tc.function && tc.function.name) c.name += tc.function.name;
+      if (tc.function && tc.function.arguments) c.arguments += tc.function.arguments;
+    }
+    if (choice.finish_reason) finish = choice.finish_reason;
+  };
+  for await (const part of res.body) {
+    buf += decoder.decode(part, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) { handle(buf.slice(0, nl).trim()); buf = buf.slice(nl + 1); }
+  }
+  if (buf.trim()) handle(buf.trim());
+
+  const toolCalls = calls.filter(Boolean).map((c, i) => {
+    let input = {};
+    try { input = c.arguments ? JSON.parse(c.arguments) : {}; } catch { input = {}; }
+    return { id: c.id || `call_${i}`, name: c.name, input, rawArguments: c.arguments || "{}" };
+  });
+  return { text, toolCalls, finish };
+}
+
+module.exports = { streamChat, toOpenAITools, NVIDIA_MODEL };

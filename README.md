@@ -4,7 +4,7 @@ Website + **Caudil·IA** (AI reservations & pickup assistant with voice) for [Ca
 
 ## Stack
 - Static site, **no build step**: `index.html`, `css/styles.css`, `js/data.js`, `js/app.js`, `js/config.js`.
-- Vercel serverless function `api/caudilia.js` (Node ≥ 20, `@anthropic-ai/sdk`) for the assistant.
+- Vercel serverless function `api/caudilia.js` (Node ≥ 20) for the assistant. Runs on **NVIDIA NIM** (`moonshotai/kimi-k3.1-pro`, OpenAI-compatible, `api/_nvidia.js`) when `NVIDIA_API_KEY` is set, otherwise on Anthropic (`@anthropic-ai/sdk`).
 - All content lives in **`js/data.js`** (UMD, shared by the site and the assistant's tools). Each fact has a source comment.
 
 ## Features
@@ -17,6 +17,7 @@ Website + **Caudil·IA** (AI reservations & pickup assistant with voice) for [Ca
 ## Caudil·IA assistant
 `POST /api/caudilia` streams NDJSON events: `text`, `cart`, `options`, `readback`, `order`, `handoff`, `link`, `state`, `error`.
 
+- The system prompt (`api/_prompt.js`) carries the full Caudilla knowledge base generated from `js/data.js`: contact, hours, story, signatures, how reservations/pickup/events work, what isn't published, and the complete carta with prices, descriptions and flags.
 - The model only proposes tool calls; `api/_tools.js` computes every price, total, opening-hour check and the WhatsApp message.
 - The server enforces confirmation: an order is placed only after an explicit “sí” to an unchanged read-back; a second “sí” never creates a duplicate.
 - Voice mode uses the browser's Web Speech API (push-to-talk, hands-free, barge-in, wake lock).
@@ -24,7 +25,10 @@ Website + **Caudil·IA** (AI reservations & pickup assistant with voice) for [Ca
 
 | Variable | Purpose |
 |---|---|
-| `ANTHROPIC_API_KEY` | **Required for the assistant.** Vercel → Project → Settings → Environment Variables, then redeploy. |
+| `NVIDIA_API_KEY` | **Primary key for the assistant** (`nvapi-…`). Vercel → Project → Settings → Environment Variables, then redeploy. Locally: `.env.local` (gitignored). Never commit it. |
+| `NVIDIA_MODEL` | Optional, default `moonshotai/kimi-k3.1-pro` |
+| `NVIDIA_REASONING_EFFORT` | Optional, default `low` |
+| `ANTHROPIC_API_KEY` | Fallback provider, used only when `NVIDIA_API_KEY` is not set. |
 | `CAUDILIA_MODEL` | Optional, default `claude-sonnet-5-5` (text) |
 | `CAUDILIA_VOICE_MODEL` | Optional, default `claude-haiku-5-5` (voice) |
 

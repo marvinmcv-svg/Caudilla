@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/tools.test.js",
+    "test": "node --test tests/tools.test.js tests/nvidia.test.js",
     "test:e2e": "playwright test",
     "test:e2e:live": "E2E_BASE_URL=https://caudilla-parrilla.vercel.app playwright test"
   },
