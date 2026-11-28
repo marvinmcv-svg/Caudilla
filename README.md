@@ -4,7 +4,7 @@ Website + **Caudil·IA** (AI reservations & pickup assistant with voice) for [Ca
 
 ## Stack
 - Static site, **no build step**: `index.html`, `css/styles.css`, `js/data.js`, `js/app.js`, `js/config.js`.
-- Vercel serverless function `api/caudilia.js` (Node ≥ 20) for the assistant. Runs on **NVIDIA NIM** (`moonshotai/kimi-k3.1-pro`, OpenAI-compatible, `api/_nvidia.js`) when `NVIDIA_API_KEY` is set, otherwise on Anthropic (`@anthropic-ai/sdk`).
+- Vercel serverless function `api/caudilia.js` (Node ≥ 20) for the assistant. Runs on **NVIDIA NIM** (`nvidia/nemotron-3-ultra-550b-a55b`, OpenAI-compatible, `api/_nvidia.js`) when `NVIDIA_API_KEY` is set, otherwise on Anthropic (`@anthropic-ai/sdk`).
 - All content lives in **`js/data.js`** (UMD, shared by the site and the assistant's tools). Each fact has a source comment.
 
 ## Features
@@ -26,8 +26,9 @@ Website + **Caudil·IA** (AI reservations & pickup assistant with voice) for [Ca
 | Variable | Purpose |
 |---|---|
 | `NVIDIA_API_KEY` | **Primary key for the assistant** (`nvapi-…`). Vercel → Project → Settings → Environment Variables, then redeploy. Locally: `.env.local` (gitignored). Never commit it. |
-| `NVIDIA_MODEL` | Optional, default `moonshotai/kimi-k3.1-pro` |
-| `NVIDIA_REASONING_EFFORT` | Optional, default `low` |
+| `NVIDIA_MODEL` | Optional, default `nvidia/nemotron-3-ultra-550b-a55b` (e.g. `moonshotai/kimi-k3.1-pro`) |
+| `NVIDIA_THINKING` | Optional, `on` turns on Nemotron thinking (slower). Default off. |
+| `NVIDIA_REASONING_EFFORT` | Optional, non-Nemotron models only, default `low` |
 | `ANTHROPIC_API_KEY` | Fallback provider, used only when `NVIDIA_API_KEY` is not set. |
 | `CAUDILIA_MODEL` | Optional, default `claude-sonnet-5-5` (text) |
 | `CAUDILIA_VOICE_MODEL` | Optional, default `claude-haiku-5-5` (voice) |

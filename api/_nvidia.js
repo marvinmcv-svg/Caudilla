@@ -4,7 +4,17 @@
 "use strict";
 
 const NVIDIA_URL = process.env.NVIDIA_BASE_URL || "https://integrate.api.nvidia.com/v1/chat/completions";
-const NVIDIA_MODEL = process.env.NVIDIA_MODEL || "moonshotai/kimi-k3.1-pro";
+const NVIDIA_MODEL = process.env.NVIDIA_MODEL || "nvidia/nemotron-3-ultra-550b-a55b";
+// Thinking makes replies much slower; off by default. NVIDIA_THINKING=on to enable.
+const THINKING = /^(on|true|1)$/i.test(process.env.NVIDIA_THINKING || "");
+
+// Model-specific request options (each family takes its own thinking switch).
+function modelOptions(model) {
+  if (/^nvidia\/nemotron/i.test(model)) {
+    return { temperature: THINKING ? 1 : 0.6, top_p: 0.95, chat_template_kwargs: { enable_thinking: THINKING } };
+  }
+  return { reasoning_effort: process.env.NVIDIA_REASONING_EFFORT || "low" };
+}
 
 const toOpenAITools = (tools) => tools.map((t) => ({
   type: "function",
@@ -34,7 +44,7 @@ async function streamChat({ messages, tools, maxTokens, onText, timeoutMs = 4500
       seed: 0,
       stream: true,
       stream_options: { include_usage: true },
-      reasoning_effort: process.env.NVIDIA_REASONING_EFFORT || "low",
+      ...modelOptions(NVIDIA_MODEL),
     }),
     signal: ac.signal,
   });
@@ -82,7 +92,7 @@ async function streamChat({ messages, tools, maxTokens, onText, timeoutMs = 4500
     try { input = c.arguments ? JSON.parse(c.arguments) : {}; } catch { input = {}; }
     return { id: c.id || `call_${i}`, name: c.name, input, rawArguments: c.arguments || "{}" };
   });
-  console.log(JSON.stringify({ evt: "caudilia_nvidia", model: NVIDIA_MODEL, ...times, total: Date.now() - t0, finish, tools: toolCalls.map((c) => c.name), reasoning_chars: reasoningChars, usage }));
+  console.log(JSON.stringify({ evt: "caudilia_nvidia", model: NVIDIA_MODEL, thinking: THINKING, ...times, total: Date.now() - t0, finish, tools: toolCalls.map((c) => c.name), reasoning_chars: reasoningChars, usage }));
   return { text, toolCalls, finish };
   } catch (err) {
     if (ac.signal.aborted) { const e = new Error(`nvidia timeout after ${Date.now() - t0}ms`); e.status = 504; console.log(JSON.stringify({ evt: "caudilia_nvidia", model: NVIDIA_MODEL, ...times, total: Date.now() - t0, timeout: true, reasoning_chars: reasoningChars })); throw e; }
@@ -90,4 +100,4 @@ async function streamChat({ messages, tools, maxTokens, onText, timeoutMs = 4500
   } finally { clearTimeout(timer); }
 }
 
-module.exports = { streamChat, toOpenAITools, NVIDIA_MODEL };
+module.exports = { streamChat, toOpenAITools, modelOptions, NVIDIA_MODEL };

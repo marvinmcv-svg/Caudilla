@@ -55,7 +55,9 @@ test("NVIDIA provider: tool call round then streamed text", async () => {
   assert.strictEqual(res.statusCode, 200);
   assert.strictEqual(requests.length, 2);
   assert.strictEqual(requests[0].auth, "Bearer test-key");
-  assert.strictEqual(requests[0].body.model, "moonshotai/kimi-k3.1-pro");
+  assert.strictEqual(requests[0].body.model, "nvidia/nemotron-3-ultra-550b-a55b");
+  assert.deepStrictEqual(requests[0].body.chat_template_kwargs, { enable_thinking: false });
+  assert.strictEqual(requests[0].body.reasoning_effort, undefined);
   assert.strictEqual(requests[0].body.stream, true);
   assert.ok(requests[0].body.tools.some((t) => t.type === "function" && t.function.name === "cart_add"));
   // system prompt carries the full Caudilla knowledge base
