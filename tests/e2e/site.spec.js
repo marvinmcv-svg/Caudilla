@@ -389,15 +389,21 @@ test.describe("Caudil·IA assistant", () => {
 });
 
 test.describe("mobile bottom bar", () => {
-  test("appears after the hero and opens the funnel", async ({ page }) => {
+  test("round bubbles appear after the hero: WhatsApp and Caudil·IA", async ({ page }) => {
     test.skip(page.viewportSize().width > 760, "phones only");
     await open(page);
     await expect(page.locator("#mbar")).toHaveClass(/hide/);
     await page.locator("#carta").scrollIntoViewIfNeeded();
     await expect(page.locator("#mbar")).not.toHaveClass(/hide/);
     await expect.poll(async () => { const b = await page.locator("#mbar").boundingBox(); return b.y + b.height; }, { message: "bar fully on screen" }).toBeLessThanOrEqual(page.viewportSize().height);
-    await page.locator("#mbar [data-goto-funnel]").click();
-    await expect(page.locator("#reservas")).toBeInViewport({ ratio: 0.1 });
+    for (const sel of ["#mbarWa", "#mbar .bub--ai"]) {
+      const b = await page.locator(sel).boundingBox();
+      expect(Math.abs(b.width - b.height), `${sel} is round`).toBeLessThan(2);
+      expect(b.width).toBeLessThan(70);
+    }
+    await expect(page.locator("#mbarWa")).toHaveAttribute("href", /^https:\/\/wa\.me\/59162244716\?text=/);
+    await page.locator("#mbar .bub--ai").click();
+    await expect(page.locator("#chat")).toHaveClass(/on/);
   });
 });
 

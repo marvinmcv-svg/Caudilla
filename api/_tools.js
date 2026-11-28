@@ -217,7 +217,7 @@ const TOOLS = [
   { name: "get_item_details", description: "Precio, categoría y descripción de un plato. Siempre incluye el aviso de alérgenos.", input_schema: S({ item: { type: "string", description: "id o nombre" } }, ["item"]) },
   { name: "get_recommendations", description: "Favoritos de la casa (signatures) y cortes de la parrilla. Usalo para '¿qué me recomendás?' o '¿qué cortes tienen?'.", input_schema: S({ kind: { type: "string", enum: ["signatures", "cortes", "para_compartir", "postres"] } }) },
   { name: "get_hours", description: "Horario, si está abierto ahora, dirección, teléfono y link de reservas.", input_schema: S({}) },
-  { name: "cart_add", description: "Agrega platos al pedido. Devuelve opciones si el nombre es ambiguo.", input_schema: S({ items: { type: "array", items: S({ item: { type: "string" }, qty: { type: "integer", minimum: 1, maximum: 50 } }, ["item"]), minItems: 1, maxItems: 15 } }, ["items"]) },
+  { name: "cart_add", description: "Agrega platos al pedido para llevar (SOLO pickup; las reservas de mesa no llevan platos). Devuelve opciones si el nombre es ambiguo.", input_schema: S({ items: { type: "array", items: S({ item: { type: "string" }, qty: { type: "integer", minimum: 1, maximum: 50 } }, ["item"]), minItems: 1, maxItems: 15 } }, ["items"]) },
   { name: "cart_remove", description: "Quita un plato del pedido.", input_schema: S({ item: { type: "string" } }, ["item"]) },
   { name: "cart_set_qty", description: "Cambia la cantidad de un plato (0 lo quita).", input_schema: S({ item: { type: "string" }, qty: { type: "integer", minimum: 0, maximum: 50 } }, ["item", "qty"]) },
   { name: "cart_clear", description: "Vacía el pedido.", input_schema: S({}) },
@@ -255,13 +255,15 @@ function createSession(rawState, opts = {}) {
     if (o.service === "pickup" && !Object.keys(st.cart).length) m.push("platos en el pedido");
     return m;
   }
+  // Reservations are table-only (the waiter takes the order); dishes only travel with a pickup.
+  const orderCart = () => (st.order.service === "pickup" ? st.cart : {});
   function buildMessage(code) {
     const o = st.order, L = [`Hola Caudilla 🍸🐎`, ``, `*${o.service === "pickup" ? "Pickup" : "Reservar mesa"}* · ${code}`];
     const when = o.time === "asap" ? "lo antes posible" : `${dateLabel(o.date, now)} (${o.date}) a las ${o.time}`;
     if (o.service === "reserva") { L.push(`👥 ${o.guests} personas`); if (o.occasion) L.push(`✨ ${o.occasion}`); L.push(`📅 ${when}`); }
     else L.push(`🕐 Retiro: ${when}`);
-    const lines = Object.entries(st.cart);
-    if (lines.length) { L.push("", o.service === "pickup" ? "*Pedido*" : "*Nos gustaría pedir*"); for (const [k, q] of lines) L.push(`• ${q} × ${CAT[k].name} — ${money(CAT[k].price * q)}`); L.push(`*Total: ${money(cartTotal(st.cart))}*`); }
+    const lines = Object.entries(orderCart());
+    if (lines.length) { L.push("", "*Pedido*"); for (const [k, q] of lines) L.push(`• ${q} × ${CAT[k].name} — ${money(CAT[k].price * q)}`); L.push(`*Total: ${money(cartTotal(st.cart))}*`); }
     L.push("", `A nombre de: ${o.name}`, `WhatsApp: +591 ${o.phone}`);
     if (o.notes) L.push(`Nota: ${o.notes}`);
     L.push("", "(Enviado desde Caudil·IA)");
@@ -356,9 +358,9 @@ function createSession(rawState, opts = {}) {
       const o = st.order;
       const lines = [o.service === "pickup" ? "Pickup en Green Tower" : `Mesa para ${o.guests}${o.occasion ? ` · ${o.occasion}` : ""}`,
         o.time === "asap" ? "Lo antes posible" : `${dateLabel(o.date, now)} a las ${o.time}`,
-        ...Object.entries(st.cart).map(([k, q]) => `${q} × ${CAT[k].name} — ${money(CAT[k].price * q)}`),
+        ...Object.entries(orderCart()).map(([k, q]) => `${q} × ${CAT[k].name} — ${money(CAT[k].price * q)}`),
         `${o.name} · +591 ${o.phone}`];
-      const total = Object.keys(st.cart).length ? cartTotal(st.cart) : 0;
+      const total = Object.keys(orderCart()).length ? cartTotal(st.cart) : 0;
       events.push({ type: "readback", summary: { service: o.service, lines, total } });
       return { ready: true, token: st.token, readback_shown: true, instruction: "El resumen ya se muestra como tarjeta con botones. Preguntá si confirma y TERMINÁ el turno. No digas 'confirmado'." };
     },
@@ -368,9 +370,10 @@ function createSession(rawState, opts = {}) {
       if (st.stage !== "awaiting_confirmation" || !st.token || token !== st.token || tokenOf(st) !== token) return { error: "El pedido cambió desde el resumen. Volvé a preparar el resumen (prepare_order)." };
       const code = codeOf(token), text = buildMessage(code), url = waUrl(text);
       st.stage = "placed"; st.lastCode = code;
-      const entry = { at: opts.nowMs || Date.now(), service: st.order.service, cart: { ...st.cart }, code };
-      events.push({ type: "order", url, title: st.order.service === "pickup" ? `Pedido ${code} listo` : `Reserva ${code} lista`, total: cartTotal(st.cart), entry });
-      return { placed: true, code, total: cartTotal(st.cart), next: "Decile que toque el botón verde para enviarlo por WhatsApp; el equipo confirma por ahí." };
+      const oc = orderCart(), total = Object.keys(oc).length ? cartTotal(oc) : 0;
+      const entry = { at: opts.nowMs || Date.now(), service: st.order.service, cart: { ...oc }, code };
+      events.push({ type: "order", url, title: st.order.service === "pickup" ? `Pedido ${code} listo` : `Reserva ${code} lista`, total, entry });
+      return { placed: true, code, total, next: "Decile que toque el botón verde para enviarlo por WhatsApp; el equipo confirma por ahí." };
     },
     handoff_to_human({ reason, summary }) {
       const url = waUrl(`Hola Caudilla 🍸🐎\n${reason ? `Motivo: ${reason}\n` : ""}${summary ? `Detalle: ${summary}` : ""}`.trim());

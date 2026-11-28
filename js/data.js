@@ -152,7 +152,7 @@
 
     // Hero banners (prices must match the menu above).
     banners: [
-      { ref: "asado-de-tira", kicker: "Carnes a la parrilla", title: ["Asado", "de tira"], line: "En tabla, con la carne de siempre de El Arriero, desde 1989.", img: "assets/hero/asado-de-tira.webp", tone: "dark", bg: "#0b0d0b", pos: "50% 62%" },
+      { ref: "asado-de-tira", kicker: "Carnes a la parrilla", title: ["Asado", "de tira"], line: "En tabla, con la carne de siempre de El Arriero, desde 1989.", img: "assets/hero/asado-de-tira.webp", mimg: "assets/hero/m/asado-de-tira.webp", tone: "dark", bg: "#0b0d0b", pos: "50% 62%" },
       { ref: "steak-fries", kicker: "Comfort food", title: ["Steak", "& Fries"], line: "Caudilla, Stroganoff, chorellana o 3 pimientas. Vos elegís la salsa.", img: "assets/hero/steak-fries.webp", tone: "dark", bg: "#2a1a0c", pos: "50% 40%" },
       { ref: null, from: 74, cat: "compartir", kicker: "Se come con las manos", title: ["Taquitos", "de la casa"], line: "Ribeye, portobello o adobados de picaña. Cebolla encurtida y chipotle.", img: "assets/hero/taquitos.webp", tone: "dark", bg: "#1a0503", pos: "50% 50%" },
       { ref: "sando-caudilla", kicker: "Para compartir", title: ["Sando", "Caudilla"], line: "Katsu sando con churrasco de filet y salsa tonkatsu.", img: "assets/hero/sando-caudilla.webp", tone: "dark", bg: "#1c0f06", pos: "50% 45%" },

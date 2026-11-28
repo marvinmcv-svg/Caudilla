@@ -92,15 +92,17 @@ test("order-detail validation: bad phone, past time, closed hours, bad date", ()
   assert.ok(r.errors.some((e) => /fecha/.test(e)));
 });
 
-test("reservation happy path → readback → place → WhatsApp URL", () => {
+test("reservation happy path → readback → place → WhatsApp URL (table only, no dishes)", () => {
   const s = S();
-  s.run("cart_add", { items: [{ item: "tablita-caudilla" }] });
+  s.run("cart_add", { items: [{ item: "tablita-caudilla" }] }); // a cart left over must not ride along
   const d = s.run("set_order_details", { service: "reserva", date: "mañana", time: "20:30", guests: 4, name: "Ana", phone: "+591 71234567", occasion: "Aniversario" });
   assert.deepEqual(d.missing, []);
   const p = s.run("prepare_order");
   assert.equal(p.ready, true);
   assert.equal(s.state.stage, "awaiting_confirmation");
-  assert.ok(s.events.some((e) => e.type === "readback" && e.summary.total === 256));
+  const rb = s.events.find((e) => e.type === "readback");
+  assert.equal(rb.summary.total, 0);
+  assert.ok(!rb.summary.lines.some((l) => /Tablita/.test(l)));
   // model can't place without the guard
   assert.ok(s.run("place_order", { token: p.token }).error);
   const r = s.run("place_order", { token: p.token }, { allowed: true });
@@ -108,7 +110,22 @@ test("reservation happy path → readback → place → WhatsApp URL", () => {
   const ev = s.events.find((e) => e.type === "order");
   assert.ok(ev.url.startsWith("https://wa.me/59162244716?text="));
   const text = decodeURIComponent(ev.url.split("text=")[1]);
-  assert.match(text, /4 personas/); assert.match(text, /Tablita Caudilla/); assert.match(text, /Bs 256/); assert.match(text, /71234567/);
+  assert.match(text, /4 personas/); assert.match(text, /71234567/);
+  assert.doesNotMatch(text, /Tablita|Pedido|Total/);
+  assert.equal(ev.total, 0);
+  assert.deepEqual(ev.entry.cart, {});
+});
+
+test("pickup still carries the dishes and total", () => {
+  const s = S();
+  s.run("cart_add", { items: [{ item: "tablita-caudilla" }] });
+  s.run("set_order_details", { service: "pickup", date: "mañana", time: "20:30", name: "Ana", phone: "71234567" });
+  const p = s.run("prepare_order");
+  assert.equal(p.ready, true);
+  const r = s.run("place_order", { token: p.token }, { allowed: true });
+  assert.equal(r.total, 256);
+  const text = decodeURIComponent(s.events.find((e) => e.type === "order").url.split("text=")[1]);
+  assert.match(text, /Tablita Caudilla/); assert.match(text, /Bs 256/);
 });
 
 test("duplicate yes → same order, no second order event", () => {

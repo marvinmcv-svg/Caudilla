@@ -196,7 +196,7 @@
           <p class="eyebrow" style="color:var(--red)">Nuestra carta</p>
           <h2 class="display" id="menuT">Para compartir, <span class="hl" style="color:var(--red)">o no.</span></h2>
         </div>
-        <p class="sub">Desde la empanada criolla hasta el baby beef. Tocá <b>+</b> para armar tu pedido de pickup o para tenerlo listo al reservar.</p>
+        <p class="sub">Desde la empanada criolla hasta el baby beef. Tocá <b>+</b> para armar tu pedido para llevar. Si venís a la mesa, el mozo toma tu pedido.</p>
       </div>
       <div class="tabs" role="tablist" aria-label="Categorías" id="tabs"></div>
       <ul class="mlist" id="mlist" role="tabpanel" aria-live="polite"></ul>
@@ -378,7 +378,7 @@
 <!-- Cart -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drT" inert>
-  <div class="drawer__h"><h2 id="drT">Tu pedido</h2><button class="xbtn" data-close-cart aria-label="Cerrar">✕</button></div>
+  <div class="drawer__h"><h2 id="drT">Tu pedido para llevar</h2><button class="xbtn" data-close-cart aria-label="Cerrar">✕</button></div>
   <div class="drawer__b" data-lenis-prevent id="cartBody"></div>
   <div class="drawer__f">
     <div class="drawer__tot"><span>Total</span><span class="price" id="cartTotal">Bs 0</span></div>
@@ -409,9 +409,9 @@
 </section>
 
 <div class="mbar" id="mbar">
-  <button class="mbar__ai" data-open-chat aria-label="Abrir asistente"><img src="/assets/brand/horse-cream.png" width="579" height="404" alt=""></button>
-  <button class="mbar__cart" id="mbarCart" data-open-cart></button>
-  <button class="btn btn--accent" data-goto-funnel>Reservar por WhatsApp →</button>
+  <button class="bub bub--cart" id="mbarCart" data-open-cart aria-label="Tu pedido"><svg width="22" height="22"><use href="#i-bag"/></svg><span class="bub__n" id="mbarN"></span></button>
+  <a class="bub bub--wa" id="mbarWa" href="https://wa.me/59162244716" target="_blank" rel="noopener" aria-label="Reservar por WhatsApp"><svg width="28" height="28"><use href="#i-wa"/></svg></a>
+  <button class="bub bub--ai" data-open-chat aria-label="Abrir Caudil·IA, tu asistente"><img src="/assets/brand/horse-cream.png" width="579" height="404" alt=""></button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -81,19 +81,19 @@
     const slides = B.banners.map((b, i) => {
       const it = b.ref ? CAT[b.ref] : null;
       const price = it ? it.price : b.from;
-      const cta = it ? `<button class="btn btn--accent btn--lg" data-add="${esc(it.id)}">Agregar al pedido</button><a class="btn btn--ghost btn--lg" href="#reservas" data-goto-funnel>Reservar mesa</a>`
+      const cta = it ? `<button class="btn btn--accent btn--lg" data-add="${esc(it.id)}">Pedir para llevar</button><a class="btn btn--ghost btn--lg" href="#reservas" data-goto-funnel>Reservar mesa</a>`
         : b.cat ? `<a class="btn btn--accent btn--lg" href="#carta" data-tab="${esc(b.cat)}">Ver taquitos</a><a class="btn btn--ghost btn--lg" href="#reservas" data-goto-funnel>Reservar mesa</a>`
         : `<a class="btn btn--accent btn--lg" href="#reservas" data-goto-funnel>Reservar mi mesa</a><a class="btn btn--ghost btn--lg" data-reserve-link target="_blank" rel="noopener">Reserva online ↗</a>`;
       const lock = price != null ? `<div class="lockup">${b.from ? `<span class="lockup__from">desde</span>` : ""}<span class="lockup__cur">Bs</span><span class="lockup__num">${price}</span><span class="lockup__desc">${esc(b.line)}</span></div>` : `<p class="lockup__desc" style="font-size:1.15rem;margin:0 0 30px">${esc(b.line)}</p>`;
       const sticker = i === 0 ? `<div class="sticker" aria-hidden="true"><div class="sticker__disc"></div><svg class="sticker__ring" viewBox="0 0 132 132"><defs><path id="cp" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs><text><textPath href="#cp">El Arriero · Desde 1989 · the Caudilla way ·</textPath></text></svg><div class="sticker__mid"><span><b>1989</b><small>EST.</small></span></div></div>` : "";
       return `<article class="slide${i === 0 ? " is-active" : ""}" data-tone="${b.tone}" aria-roledescription="slide" aria-label="${i + 1} de ${B.banners.length}: ${esc(b.title.join(" "))}" ${i ? "inert" : ""} style="--sbg:${b.bg}">
         <div class="slide__bg"><img src="${b.img}" alt="" width="40" height="60" ${i ? 'loading="lazy"' : ""}></div>
-        <div class="slide__photo" data-parallax><img src="${b.img}" alt="${esc(it ? it.name : b.title.join(" "))}" width="1200" height="1800" style="object-position:${b.pos}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>
+        <div class="slide__photo" data-parallax><picture>${b.mimg ? `<source media="(max-width: 860px)" srcset="${b.mimg}">` : ""}<img src="${b.img}" alt="${esc(it ? it.name : b.title.join(" "))}" width="1200" height="1800" style="object-position:${b.pos}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></picture></div>
         <div class="slide__shade"></div><div class="grain"></div>
         <div class="wrap slide__in">
           <div class="slide__copy">
             <span class="kicker">${esc(b.kicker)}</span>
-            <h2 class="slide__title" aria-label="${esc(b.title.join(" "))}">${b.title.map((t) => `<span aria-hidden="true">${[...t].map((ch, k) => `<i style="--d:${k}">${ch === " " ? "&nbsp;" : esc(ch)}</i>`).join("")}</span>`).join("")}</h2>
+            <h2 class="slide__title" aria-label="${esc(b.title.join(" "))}">${b.title.map((t) => { let k = 0; return `<span aria-hidden="true">${t.split(" ").map((w) => `<em class="w">${[...w].map((ch) => `<i style="--d:${k++}">${esc(ch)}</i>`).join("")}</em>`).join(`<i style="--d:${k++}">&nbsp;</i>`)}</span>`; }).join("")}</h2>
             ${lock}
             <div class="ctas">${cta}</div>
           </div>
@@ -209,7 +209,7 @@
       : `<div class="empty"><img src="/assets/brand/horse-sage.png" width="579" height="404" alt=""><p>Tu pedido está vacío.<br>Explorá la carta y tocá <b>+</b>.</p><a class="btn btn--outline btn--sm" href="#carta" data-close-cart>Ver la carta</a></div>`;
     $("#cartTotal").textContent = money(cartTotal());
     $("#cartGo").disabled = !n;
-    const mc = $("#mbarCart"); mc.classList.toggle("show", !!n); mc.setAttribute("aria-label", n ? `Tu pedido: ${n} · ${money(cartTotal())}` : "Tu pedido"); mc.innerHTML = n ? `<svg width="18" height="18"><use href="#i-bag"/></svg>${n} · ${money(cartTotal())}` : "";
+    const mc = $("#mbarCart"); mc.classList.toggle("show", !!n); mc.setAttribute("aria-label", n ? `Tu pedido: ${n} · ${money(cartTotal())}` : "Tu pedido"); $("#mbarN").textContent = n || "";
     if (fstate.step === 2) renderStep2(); updatePreview();
   }
   const drawer = $("#drawer"), scrim = $("#scrim");
@@ -307,7 +307,7 @@
     if (fstate.intent === "pickup") L.push(`🕐 Retiro: ${when}`);
     if (fstate.intent === "consulta" && fstate.topic) L.push(`Tema: ${fstate.topic}`);
     const lines = Object.entries(cart);
-    if (lines.length && fstate.intent !== "consulta") { L.push("", fstate.intent === "pickup" ? "*Pedido*" : "*Nos gustaría pedir*"); for (const [k, q] of lines) L.push(`• ${q} × ${CAT[k].name} — ${money(CAT[k].price * q)}`); L.push(`*Total: ${money(cartTotal())}*`); }
+    if (lines.length && fstate.intent === "pickup") { L.push("", "*Pedido*"); for (const [k, q] of lines) L.push(`• ${q} × ${CAT[k].name} — ${money(CAT[k].price * q)}`); L.push(`*Total: ${money(cartTotal())}*`); }
     L.push("");
     if (name) L.push(`A nombre de: ${name}`);
     if (phone) L.push(`WhatsApp: +591 ${phone}`);
@@ -393,6 +393,7 @@
     document.addEventListener("click", (e) => { if (!e.target.closest("#fgroups") && innerWidth > 860) ds.forEach((d) => (d.open = false)); });
     $$("[data-year]").forEach((e) => (e.textContent = new Date().getFullYear()));
     $$("[data-reserve-link]").forEach((a) => (a.href = C.reservations));
+    $("#mbarWa").href = waUrl("Hola Caudilla 🐎 Quiero reservar una mesa.");
     $$("[data-maps]").forEach((a) => (a.href = C.maps));
     $$("[data-wa]").forEach((a) => (a.href = waUrl("Hola Caudilla 🍸🐎")));
     $$("[data-wa-wine]").forEach((a) => (a.href = waUrl("Hola Caudilla 🍸🐎 ¿Me pasan la carta de vinos?")));
