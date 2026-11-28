@@ -209,7 +209,7 @@
       : `<div class="empty"><img src="/assets/brand/horse-sage.png" width="579" height="404" alt=""><p>Tu pedido está vacío.<br>Explorá la carta y tocá <b>+</b>.</p><a class="btn btn--outline btn--sm" href="#carta" data-close-cart>Ver la carta</a></div>`;
     $("#cartTotal").textContent = money(cartTotal());
     $("#cartGo").disabled = !n;
-    const mc = $("#mbarCart"); mc.classList.toggle("show", !!n); mc.innerHTML = n ? `<svg width="18" height="18"><use href="#i-bag"/></svg>${n} · ${money(cartTotal())}` : "";
+    const mc = $("#mbarCart"); mc.classList.toggle("show", !!n); mc.setAttribute("aria-label", n ? `Tu pedido: ${n} · ${money(cartTotal())}` : "Tu pedido"); mc.innerHTML = n ? `<svg width="18" height="18"><use href="#i-bag"/></svg>${n} · ${money(cartTotal())}` : "";
     if (fstate.step === 2) renderStep2(); updatePreview();
   }
   const drawer = $("#drawer"), scrim = $("#scrim");
@@ -408,12 +408,12 @@
   function mbarVis() {
     const chatOn = $("#chat").classList.contains("on"), cartOn = drawer.classList.contains("on");
     $("#mbar").classList.toggle("hide", vis.hero || vis.funnel || vis.foot || chatOn || cartOn);
-    $("#aifab").classList.toggle("hide", vis.foot || chatOn);
+    $("#aifab").classList.toggle("hide", vis.foot || vis.funnel || vis.ob || chatOn);
     $("#toast").classList.toggle("lift", chatOn);
   }
   function setupMbar() {
     const watch = (el, key) => new IntersectionObserver(([e]) => { vis[key] = e.isIntersecting; mbarVis(); }, { threshold: 0.05 }).observe(el);
-    watch($(".hero"), "hero"); watch($("#reservas"), "funnel"); watch($("footer"), "foot");
+    watch($(".hero"), "hero"); watch($("#reservas"), "funnel"); watch($("#orderbox"), "ob"); watch($("footer"), "foot");
   }
 
   /* =================================================================

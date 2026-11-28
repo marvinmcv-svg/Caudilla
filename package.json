@@ -3,11 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "description": "Caudilla · Una parrilla contemporánea — website, Caudil·IA assistant and WhatsApp reservations",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test tests/tools.test.js"
+    "test": "node --test tests/tools.test.js",
+    "test:e2e": "playwright test",
+    "test:e2e:live": "E2E_BASE_URL=https://caudilla-parrilla.vercel.app playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
   }
 }

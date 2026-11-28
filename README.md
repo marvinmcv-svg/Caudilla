@@ -35,7 +35,10 @@ Website + **Caudil·IA** (AI reservations & pickup assistant with voice) for [Ca
 npm install
 npm test          # golden tests for the tools
 npx vercel dev    # site + /api
+npm run test:e2e  # Playwright end-to-end: desktop 1440/1280, iPad, iPhone 14, iPhone SE, Pixel 7
+npm run test:e2e:live   # same suite against the live Vercel site
 ```
+The e2e suite (`tests/e2e/`) starts its own local server, covers load health (JS errors, broken images, failed requests), no horizontal overflow, tap targets and iOS zoom-safe fields, navigation and the mobile menu, the hero carousel (dots, keys, swipe), menu tabs, the cart (totals, quantities, persistence), the 4-step WhatsApp funnel with validation, the assistant (graceful fallback and a mocked streaming order), the mobile bottom bar, accessibility basics and reduced motion. Report: `npx playwright show-report`.
 
 ## Updating content
 Edit `js/data.js` (menu, prices, hours, banners). The site and the assistant read the same `catalog()` ids, so they can't disagree on a price.

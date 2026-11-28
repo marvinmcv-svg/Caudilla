@@ -324,7 +324,7 @@ select.field { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .flabel { display: block; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; opacity: .7; margin-bottom: 6px; }
 .funnel .field { background: rgba(244,239,228,.06); border-color: rgba(244,239,228,.18); color: var(--cream); }
 .funnel .field::placeholder { color: rgba(244,239,228,.45); }
-.funnel select.field { background-color: rgba(244,239,228,.06); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4efe4' stroke-width='2' fill='none'/%3E%3C/svg%3E"); }
+.funnel select.field { background-color: rgba(244,239,228,.06); background-repeat: no-repeat; background-position: right 16px center; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4efe4' stroke-width='2' fill='none'/%3E%3C/svg%3E"); }
 .funnel select.field option { color: var(--ink); }
 .funnel .field:focus { border-color: var(--mustard); box-shadow: 0 0 0 3px rgba(212,163,115,.2); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -580,6 +580,15 @@ select.field { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
   .mbar__cart.show { display: inline-flex; }
   .mbar .btn { flex: 1; height: 46px; padding: 0 14px; font-size: .88rem; }
   .toast.lift { bottom: 150px; }
+}
+/* touch ergonomics: 16px fields stop iOS focus-zoom; 44px hit areas on the mobile header */
+@media (max-width: 860px) {
+  .field, .chat__in input { font-size: 16px; }
+  .burger { min-height: 44px; padding: 0 6px 0 0; }
+  .startbtn { min-height: 42px; }
+  .aifab { padding: 6px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .aifab > span:last-child { display: none; }
+  .mbar { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 380px) { .hdr__m .help-ic { display: none; } .startbtn { padding: 9px 12px; } }
 
