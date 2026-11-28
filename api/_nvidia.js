@@ -11,7 +11,13 @@ const toOpenAITools = (tools) => tools.map((t) => ({
   function: { name: t.name, description: t.description, parameters: t.input_schema },
 }));
 
-async function streamChat({ messages, tools, maxTokens, onText, signal }) {
+async function streamChat({ messages, tools, maxTokens, onText, timeoutMs = 45000, round = 0 }) {
+  const t0 = Date.now();
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), Math.max(1000, timeoutMs));
+  const times = { round, ttfb: null, first_reasoning: null, first_text: null };
+  let reasoningChars = 0, usage = null;
+  try {
   const res = await fetch(NVIDIA_URL, {
     method: "POST",
     headers: {
@@ -27,10 +33,12 @@ async function streamChat({ messages, tools, maxTokens, onText, signal }) {
       max_tokens: maxTokens,
       seed: 0,
       stream: true,
+      stream_options: { include_usage: true },
       reasoning_effort: process.env.NVIDIA_REASONING_EFFORT || "low",
     }),
-    signal,
+    signal: ac.signal,
   });
+  times.ttfb = Date.now() - t0;
   if (!res.ok || !res.body) {
     const err = new Error(`nvidia ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
     err.status = res.status;
@@ -46,10 +54,13 @@ async function streamChat({ messages, tools, maxTokens, onText, signal }) {
     if (!data || data === "[DONE]") return;
     let chunk;
     try { chunk = JSON.parse(data); } catch { return; }
+    if (chunk.usage) usage = chunk.usage;
     const choice = chunk.choices && chunk.choices[0];
     if (!choice) return;
     const d = choice.delta || {};
-    if (typeof d.content === "string" && d.content) { text += d.content; onText(d.content); }
+    const r = d.reasoning_content || d.reasoning;
+    if (typeof r === "string" && r) { reasoningChars += r.length; if (times.first_reasoning == null) times.first_reasoning = Date.now() - t0; }
+    if (typeof d.content === "string" && d.content) { if (times.first_text == null) times.first_text = Date.now() - t0; text += d.content; onText(d.content); }
     for (const tc of d.tool_calls || []) {
       const i = tc.index ?? calls.length;
       const c = calls[i] || (calls[i] = { id: "", name: "", arguments: "" });
@@ -71,7 +82,12 @@ async function streamChat({ messages, tools, maxTokens, onText, signal }) {
     try { input = c.arguments ? JSON.parse(c.arguments) : {}; } catch { input = {}; }
     return { id: c.id || `call_${i}`, name: c.name, input, rawArguments: c.arguments || "{}" };
   });
+  console.log(JSON.stringify({ evt: "caudilia_nvidia", model: NVIDIA_MODEL, ...times, total: Date.now() - t0, finish, tools: toolCalls.map((c) => c.name), reasoning_chars: reasoningChars, usage }));
   return { text, toolCalls, finish };
+  } catch (err) {
+    if (ac.signal.aborted) { const e = new Error(`nvidia timeout after ${Date.now() - t0}ms`); e.status = 504; console.log(JSON.stringify({ evt: "caudilia_nvidia", model: NVIDIA_MODEL, ...times, total: Date.now() - t0, timeout: true, reasoning_chars: reasoningChars })); throw e; }
+    throw err;
+  } finally { clearTimeout(timer); }
 }
 
 module.exports = { streamChat, toOpenAITools, NVIDIA_MODEL };

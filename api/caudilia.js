@@ -27,6 +27,7 @@ function cleanMessages(raw) {
 }
 
 module.exports = async function handler(req, res) {
+  const startedAt = Date.now();
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "method_not_allowed" }); }
   const provider = process.env.NVIDIA_API_KEY ? "nvidia" : process.env.ANTHROPIC_API_KEY ? "anthropic" : null;
   if (!provider) return res.status(503).json({ error: "not_configured" });
@@ -85,6 +86,8 @@ module.exports = async function handler(req, res) {
           tools,
           maxTokens: channel === "voice" ? 4096 : 8192,
           onText,
+          round,
+          timeoutMs: 55000 - (Date.now() - startedAt), // stay under Vercel's 60 s limit
         });
         if (!out.toolCalls.length || out.finish === "length") break;
         convo.push({ role: "assistant", content: out.text || null, tool_calls: out.toolCalls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: c.rawArguments } })) });
@@ -134,7 +137,7 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     console.error(JSON.stringify({ evt: "caudilia_error", provider, status: err && err.status, msg: String(err && err.message).slice(0, 200) }));
     flush();
-    send({ type: "error", kind: err && err.status === 429 ? "rate_limited" : "upstream" });
+    send({ type: "error", kind: err && err.status === 429 ? "rate_limited" : err && err.status === 504 ? "timeout" : "upstream" });
   }
   flush();
   send({ type: "state", state: st });
