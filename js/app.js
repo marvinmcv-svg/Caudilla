@@ -87,15 +87,17 @@
       const lock = price != null ? `<div class="lockup">${b.from ? `<span class="lockup__from">desde</span>` : ""}<span class="lockup__cur">Bs</span><span class="lockup__num">${price}</span><span class="lockup__desc">${esc(b.line)}</span></div>` : `<p class="lockup__desc" style="font-size:1.15rem;margin:0 0 30px">${esc(b.line)}</p>`;
       const sticker = i === 0 ? `<div class="sticker" aria-hidden="true"><div class="sticker__disc"></div><svg class="sticker__ring" viewBox="0 0 132 132"><defs><path id="cp" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs><text><textPath href="#cp">El Arriero · Desde 1989 · the Caudilla way ·</textPath></text></svg><div class="sticker__mid"><span><b>1989</b><small>EST.</small></span></div></div>` : "";
       return `<article class="slide${i === 0 ? " is-active" : ""}" data-tone="${b.tone}" aria-roledescription="slide" aria-label="${i + 1} de ${B.banners.length}: ${esc(b.title.join(" "))}" ${i ? "inert" : ""} style="--sbg:${b.bg}">
-        <div class="slide__bg"><img src="${b.img}" alt="" width="40" height="60" ${i ? 'loading="lazy"' : ""}></div><div class="grain"></div>
+        <div class="slide__bg"><img src="${b.img}" alt="" width="40" height="60" ${i ? 'loading="lazy"' : ""}></div>
+        <div class="slide__photo" data-parallax><img src="${b.img}" alt="${esc(it ? it.name : b.title.join(" "))}" width="1200" height="1800" style="object-position:${b.pos}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>
+        <div class="slide__shade"></div><div class="grain"></div>
         <div class="wrap slide__in">
           <div class="slide__copy">
             <span class="kicker">${esc(b.kicker)}</span>
-            <h2 class="slide__title"><span>${esc(b.title[0])}</span><span>${esc(b.title[1])}</span></h2>
+            <h2 class="slide__title" aria-label="${esc(b.title.join(" "))}">${b.title.map((t) => `<span aria-hidden="true">${[...t].map((ch, k) => `<i style="--d:${k}">${ch === " " ? "&nbsp;" : esc(ch)}</i>`).join("")}</span>`).join("")}</h2>
             ${lock}
             <div class="ctas">${cta}</div>
           </div>
-          <div class="slide__media"><div class="arch"><img src="${b.img}" alt="${esc(it ? it.name : b.title.join(" "))}" width="900" height="1200" style="object-position:${b.pos}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>${sticker}</div>
+          <div class="slide__media">${sticker}<span class="slide__no" aria-hidden="true">0${i + 1}<small>/0${B.banners.length}</small></span></div>
         </div></article>`;
     }).join("");
     $("#slides").innerHTML = slides;
@@ -108,8 +110,8 @@
       cur = i; S[cur].classList.add("is-active"); S[cur].inert = false; D[cur].setAttribute("aria-selected", "true");
       $("#hdr").classList.toggle("on-light", S[cur].dataset.tone === "light");
     };
-    const play = () => { stop(); if (!reduced && !hovering && !focused && visible && !document.hidden) timer = setInterval(() => go(cur + 1), 6500); };
-    const stop = () => clearInterval(timer);
+    const play = () => { stop(); if (!reduced && !hovering && !focused && visible && !document.hidden) { timer = setInterval(() => go(cur + 1), 6500); hero.classList.remove("paused"); } };
+    const stop = () => { clearInterval(timer); hero.classList.add("paused"); };
     D.forEach((d, i) => { d.addEventListener("click", () => { go(i); play(); }); d.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { go(cur + 1); D[cur].focus(); } if (e.key === "ArrowLeft") { go(cur - 1); D[cur].focus(); } }); });
     hero.addEventListener("mouseenter", () => { hovering = true; stop(); });
     hero.addEventListener("mouseleave", () => { hovering = false; play(); });
@@ -377,7 +379,7 @@
     $("#hours").innerHTML = B.hoursText.map(([d, h], i) => `<li data-days="${dayMap[i].join(",")}"><span>${esc(d)}</span><b>${esc(h)}</b></li>`).join("");
     const st = B.story;
     $("#story").innerHTML = `<p class="eyebrow" style="color:var(--mustard)">${esc(st.eyebrow)}</p><h2 class="display" id="stT">${esc(st.title.replace("El Arriero", ""))}<span class="hl">El Arriero</span></h2>${st.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}<ol class="timeline">${st.timeline.map((t) => `<li><b>${esc(t.year)}</b><span>${esc(t.text)}</span></li>`).join("")}</ol><p style="margin-top:30px"><a class="btn btn--ghost" href="${C.parentInstagram}" target="_blank" rel="noopener">Conocé @elarriero.bo ↗</a></p>`;
-    $("#feed").innerHTML = B.gallery.map((g) => `<a href="${g.url}" target="_blank" rel="noopener" aria-label="${esc(g.alt)} (Instagram)"><img src="${g.img}" alt="${esc(g.alt)}" width="900" height="1125" loading="lazy"></a>`).join("");
+    const feedEl = $("#feed"); if (feedEl) feedEl.innerHTML = B.gallery.map((g) => `<a href="${g.url}" target="_blank" rel="noopener" aria-label="${esc(g.alt)} (Instagram)"><img src="${g.img}" alt="${esc(g.alt)}" width="900" height="1125" loading="lazy"></a>`).join("");
     $("#quotes").innerHTML = B.posts.slice(0, 6).map((p) => `<a href="${p.url}" target="_blank" rel="noopener">“${esc(p.caption)}”<small>Ver en Instagram ↗</small></a>`).join("");
     const groups = [
       ["Carta", B.menu.map((c) => [`#carta`, c.name, c.id])],

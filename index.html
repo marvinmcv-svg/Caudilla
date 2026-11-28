@@ -27,6 +27,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/hero/asado-de-tira.webp" fetchpriority="high">
 <link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/motion.css">
+<script>try{if(!sessionStorage.getItem("introSeen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-on")}catch(e){}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Caudilla","slogan":"Una parrilla contemporánea","servesCuisine":["Parrilla","Steakhouse","Carnes a la parrilla"],
 "address":{"@type":"PostalAddress","streetAddress":"Edificio Green Tower, Torre II, Planta Baja","addressLocality":"Santa Cruz de la Sierra","addressRegion":"Santa Cruz","addressCountry":"BO"},
@@ -62,6 +64,17 @@
   <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></symbol>
 </svg>
 
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro__in">
+    <img class="intro__horse" src="/assets/brand/horse-cream.png" width="579" height="404" alt="">
+    <img class="intro__word" src="/assets/brand/wordmark-white.png" width="1400" height="457" alt="">
+    <span class="intro__bar"></span>
+  </div>
+</div>
+<div class="filmgrain" aria-hidden="true"></div>
+<div class="cur" aria-hidden="true"></div><div class="cur-ring" aria-hidden="true"></div>
+<div class="peek" id="peek" aria-hidden="true"><img alt="" width="240" height="300"></div>
+
 <a class="skip" href="#main">Saltar al contenido</a>
 
 <div class="ticker" role="region" aria-label="Novedades">
@@ -94,7 +107,7 @@
   <nav class="pill" aria-label="Principal"><ul data-nav></ul></nav>
 </header>
 
-<nav class="mnav" id="mnav" aria-label="Menú móvil" inert>
+<nav class="mnav" data-lenis-prevent id="mnav" aria-label="Menú móvil" inert>
   <button class="mnav__close xbtn" id="mnavClose" aria-label="Cerrar menú">✕</button>
   <ul data-nav-m></ul>
   <div class="mnav__foot" data-hours-short></div>
@@ -108,6 +121,7 @@
       <div class="dots" id="dots" role="tablist" aria-label="Elegí un destacado"></div>
       <div class="terms">Precios en bolivianos · carta vigente en caudilla.com</div>
     </div></div>
+    <a class="hero__scroll" href="#signatures">Descubrí</a>
     <aside class="qrcard" id="qrcard" aria-label="WhatsApp">
       <button class="qrcard__x" id="qrX" aria-label="Ocultar código QR">✕</button>
       <img src="/assets/brand/qr-whatsapp.svg" width="120" height="120" alt="Código QR para escribir a Caudilla por WhatsApp">
@@ -143,7 +157,21 @@
     <div class="rail" id="sigRail"></div>
   </section>
 
+  <section class="bigmarq" aria-hidden="true">
+    <div class="bigmarq__row" data-marq="-1"><span>Asado de tira</span><span>Ojo de bife</span><span>Steak &amp; Fries</span><span>Mollejas</span><span>Tablita Caudilla</span><span>Baby beef</span></div>
+    <div class="bigmarq__row bigmarq__row--out" data-marq="1"><span>the Caudilla way</span><span>shaken or stirred</span><span>lo bueno se comparte</span><span>desde 1989</span></div>
+  </section>
+  <section class="stats" aria-label="Caudilla en números">
+    <div class="wrap stats__grid">
+      <div class="stat"><b data-count-to="1989" data-plain>1989</b><span>El Arriero enciende la parrilla</span></div>
+      <div class="stat"><b data-count-to="12">12</b><span>Cortes a la parrilla</span></div>
+      <div class="stat"><b data-count-to="71" data-catalog>71</b><span>Platos en la carta</span></div>
+      <div class="stat"><b data-count-to="13.8" data-suffix="K" data-dec="1">13.8K</b><span>Comensales en Instagram</span></div>
+    </div>
+  </section>
+
   <section class="grill sec" id="parrilla" aria-labelledby="grillT">
+    <canvas class="embers" id="embers" aria-hidden="true"></canvas>
     <div class="grain"></div>
     <div class="wrap grill__in">
       <div class="grill__photo reveal">
@@ -293,16 +321,29 @@
     </div>
   </section>
 
+  <section class="night" id="noche" aria-labelledby="nightT">
+    <div class="night__pin">
+      <div class="wrap night__head">
+        <div>
+          <p class="eyebrow" style="color:var(--red)">Una noche en Caudilla</p>
+          <h2 class="display" id="nightT">Dinner, <span class="hl" style="color:var(--red)">the Caudilla way</span></h2>
+        </div>
+        <span class="night__count" id="nightCount">01 / 10</span>
+      </div>
+      <div class="night__track" id="nightTrack"></div>
+      <div class="wrap"><div class="night__bar"><i id="nightBar"></i></div></div>
+    </div>
+  </section>
+
   <section class="feed sec" id="instagram" aria-labelledby="igT">
     <div class="wrap">
       <div class="feed__head reveal">
         <div>
           <p class="eyebrow" style="color:var(--red)">@caudilla.bo</p>
-          <h2 class="display" id="igT" style="margin:0">Dinner, <span class="hl" style="color:var(--red)">the Caudilla way</span></h2>
+          <h2 class="display" id="igT" style="margin:0">Seguinos en <span class="hl" style="color:var(--red)">@caudilla.bo</span></h2>
         </div>
         <a class="btn" href="https://www.instagram.com/caudilla.bo/" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-ig"/></svg>Seguinos en Instagram</a>
       </div>
-      <div class="feed__grid" id="feed"></div>
       <div class="quotes" id="quotes"></div>
     </div>
   </section>
@@ -338,7 +379,7 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drT" inert>
   <div class="drawer__h"><h2 id="drT">Tu pedido</h2><button class="xbtn" data-close-cart aria-label="Cerrar">✕</button></div>
-  <div class="drawer__b" id="cartBody"></div>
+  <div class="drawer__b" data-lenis-prevent id="cartBody"></div>
   <div class="drawer__f">
     <div class="drawer__tot"><span>Total</span><span class="price" id="cartTotal">Bs 0</span></div>
     <button class="btn btn--accent btn--block btn--lg" id="cartGo">Continuar pedido →</button>
@@ -356,7 +397,7 @@
     <div><b id="chatT">Caudil·IA</b><small><span class="dot dot--on"></span>Asistente de reservas y pedidos</small></div>
     <button class="xbtn" id="chatClose" aria-label="Cerrar asistente">✕</button>
   </div>
-  <div class="chat__log" id="chatLog" aria-live="polite"></div>
+  <div class="chat__log" data-lenis-prevent id="chatLog" aria-live="polite"></div>
   <form class="chat__in" id="chatForm">
     <label class="sr-only" for="chatInput">Escribí tu mensaje</label>
     <input id="chatInput" autocomplete="off" placeholder="Escribí o tocá el micrófono…" maxlength="600">
@@ -378,5 +419,7 @@
 <script src="/js/config.js"></script>
 <script src="/js/data.js"></script>
 <script src="/js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="/js/motion.js" defer></script>
 </body>
 </html>
