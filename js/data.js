@@ -70,7 +70,7 @@
         { id: "chorizo", name: "Chorizo", price: 22, desc: "" },                                           // M
         { id: "morcilla", name: "Morcilla", price: 16, desc: "" },                                         // M
         { id: "palta-parrilla", name: "Palta a la parrilla", price: 44, desc: "", veg: true },              // M
-        { id: "mollejas-chimichurri", name: "Mollejas seleccionadas a la parrilla", price: 64, desc: "Con chimichurri", hot: true }, // M · IG Dff6uM5tlX5
+        { id: "mollejas-chimichurri", name: "Mollejas seleccionadas a la parrilla", price: 64, desc: "Con chimichurri", hot: true, img: "assets/img/ig/mollejas.webp" }, // M · IG Dff6uM5tlX5
         { id: "mollejas-teriyaki", name: "Mollejas seleccionadas con salsa teriyaki", price: 70, desc: "Caramelizadas con salsa teriyaki y ají gusanito", spicy: true }, // M
         { id: "rinones", name: "Riñones a la parrilla", price: 48, desc: "Con chimichurri" },               // M
         { id: "chinchulines", name: "Chinchulines a la parrilla", price: 52, desc: "Con chimichurri" },      // M
@@ -79,7 +79,7 @@
         { id: "tartar-filet", name: "Tartar de filet", price: 88, desc: "Con tostaditas" },                 // M
         { id: "tuetano", name: "Tuétano a la parrilla", price: 54, desc: "Con chimichurri de la casa y pan tostado" }, // M
         { id: "taquito-bone-marrow", name: "Taquito de bone marrow", price: 92, desc: "Gaoneras de ribeye, tuétano a la parrilla y salsa de aguacate" }, // M
-        { id: "kfc", name: "KFC", price: 58, desc: "Korean Fried Chicken", spicy: true, hot: true },        // M · IG Dfx6Ty5Oxkx
+        { id: "kfc", name: "KFC", price: 58, desc: "Korean Fried Chicken", spicy: true, hot: true, img: "assets/img/ig/kfc.webp" },        // M · IG Dfx6Ty5Oxkx
         { id: "sando-caudilla", name: "Sando Caudilla", price: 94, desc: "Katsu sando con churrasco de filet y salsa tonkatsu", img: "assets/img/sando-caudilla.webp" }, // M
         { id: "croque-sando", name: "Croque Sando", price: 86, desc: "Churrasco de filet, queso provolone, salsa Caudilla y caviar de mostaza" }, // M
         { id: "taquitos-ribeye", name: "Taquitos de ribeye", price: 78, desc: "Ribeye, cebolla encurtida y salsa chipotle", spicy: true }, // M
@@ -161,11 +161,11 @@
 
     // Featured / signatures (from IG captions)
     featured: [
-      { ref: "vodka-ternera", tag: "Signature", quote: "A little luxury on a plate", url: "https://instagram.com/p/DZ3ZoQPup8S" },
-      { ref: "steak-fries", tag: "Comfort food", quote: "The kind of craving you don't ignore", url: "https://instagram.com/p/Df8R81gBtB7", img: "assets/img/steak-fries.webp" },
-      { ref: "hamburguesa-caudilla", tag: "La hamburguesa", quote: "One burger, to rule them all", url: "https://instagram.com/p/De72NTUPqZo" },
-      { ref: "mollejas-chimichurri", tag: "Para compartir", quote: "Mollejas done the Caudilla way", url: "https://instagram.com/p/Dff6uM5tlX5" },
+      { ref: "steak-fries", tag: "Comfort food", quote: "The kind of craving you don't ignore", url: "https://instagram.com/p/Df8R81gBtB7", img: "assets/img/ig/steak-stroganoff.webp" },
+      { ref: "mollejas-chimichurri", tag: "Para compartir", quote: "Mollejas done the Caudilla way", url: "https://instagram.com/p/Dff6uM5tlX5", pos: "50% 100%" },
       { ref: "kfc", tag: "Picante", quote: "Korean Fried Chicken, the Caudilla way", url: "https://instagram.com/p/Dfx6Ty5Oxkx" },
+      { ref: "sando-caudilla", tag: "Para compartir", quote: "Love at first sight is cute", url: "https://instagram.com/p/DZpq1kkpsse", img: "assets/img/ig/sando-cerca.webp" },
+      { ref: "asado-de-tira", tag: "Carnes a la parrilla", quote: "La carne es siempre igual de buena", url: "https://instagram.com/p/DOPNjwvklaX", img: "assets/img/ig/asado-mesa.webp" },
     ],
 
     // Plain facts for the assistant
@@ -196,12 +196,14 @@
 
     // Instagram posts used on the page (captions from IG)
     posts: [
-      { url: "https://instagram.com/p/DZ3ZoQPup8S", caption: "A little luxury on a plate: Milanesa alla Vodka 🍸🐎" },
-      { url: "https://instagram.com/p/DgEECtbSsQn", caption: "Lo bueno siempre se comparte. 🍸" },
-      { url: "https://instagram.com/p/Df8R81gBtB7", caption: "Steak & Fries a la Stroganoff, the kind of craving you don't ignore." },
-      { url: "https://instagram.com/p/DfqIAsFNP27", caption: "Just the two of us. 🍸🐎" },
-      { url: "https://instagram.com/p/DfN62j4SeSD", caption: "Se come con las manos, the Caudilla way. 🍸🐎" },
-      { url: "https://instagram.com/p/De0FS6EFOzc", caption: "Shaken or stirred? Olive or twist? Have it your way." },
+      { url: "https://instagram.com/p/Df8R81gBtB7", img: "assets/img/ig/steak-stroganoff.webp", caption: "Steak & Fries a la Stroganoff, the kind of craving you don't ignore." },
+      { url: "https://instagram.com/p/De0FS6EFOzc", img: "assets/img/ig/martini.webp", caption: "Shaken or stirred? Olive or twist? Have it your way." },
+      { url: "https://instagram.com/p/Dfx6Ty5Oxkx", img: "assets/img/ig/kfc.webp", caption: "KFC - Korean Fried Chicken, the Caudilla way 🌶️" },
+      { url: "https://instagram.com/p/DfqIAsFNP27", img: "assets/img/ig/caballo.webp", caption: "Just the two of us. 🍸🐎" },
+      { url: "https://instagram.com/p/Dff6uM5tlX5", img: "assets/img/ig/mollejas.webp", caption: "Mollejas done the Caudilla way. 🍸🐎" },
+      { url: "https://instagram.com/p/DcZugj9O3au", img: "assets/img/ig/espresso-martini.webp", caption: "Dinner, the Caudilla way." },
+      { url: "https://instagram.com/p/DWzo75eDqCW", img: "assets/img/ig/vibe.webp", caption: "Caudilla is not just a place, it's a vibe. 🍸🐎" },
+      { url: "https://instagram.com/p/DOdxRXkji9k", img: "assets/img/ig/mediodia.webp", caption: "Los mediodías en Caudilla tienen un gustito diferente." },
     ],
 
     gallery: [

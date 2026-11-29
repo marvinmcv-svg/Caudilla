@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl * https://lookaside.instagram.com/*)",
+      "Bash(curl * https://*.cdninstagram.com/*)"
+    ]
+  }
+}

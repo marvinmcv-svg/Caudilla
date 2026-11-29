@@ -106,15 +106,22 @@
 
   /* ---------- pinned horizontal gallery ---------- */
   const SHOTS = [
+    { img: "assets/img/ig/dinner.webp", w: 640, h: 640, t: "Dinner, the Caudilla way", s: "Carnes a la parrilla" },
     { img: "assets/img/cena.webp", w: 900, h: 1350, t: "La mesa puesta", s: "Kale · asado de tira" },
     { img: "assets/img/asado-de-tira.webp", w: 900, h: 1350, t: "Asado de tira", s: "Carnes a la parrilla" },
     { img: "assets/img/brindis.webp", w: 900, h: 1350, t: "Shaken or stirred?", s: "Bar" },
     { word: "Lo bueno siempre se comparte." },
+    { img: "assets/img/ig/espresso-martini.webp", w: 640, h: 640, t: "Espresso martini", s: "Bar" },
     { img: "assets/img/sando-caudilla.webp", w: 900, h: 1026, t: "Sando Caudilla", s: "Para compartir" },
+    { img: "assets/img/ig/kfc.webp", w: 640, h: 640, t: "Korean Fried Chicken", s: "Picante" },
     { img: "assets/img/steak-fries.webp", w: 900, h: 1350, t: "Steak & Fries", s: "Comfort food" },
     { img: "assets/img/taquitos.webp", w: 900, h: 1084, t: "Se come con las manos", s: "Taquitos" },
     { img: "assets/img/ensalada-palermo.webp", w: 900, h: 1350, t: "Ensalada Palermo", s: "Ensaladas" },
     { img: "assets/img/salon.webp", w: 1200, h: 1200, t: "El salón", s: "Green Tower · Equipetrol" },
+    { img: "assets/img/ig/ritmo.webp", w: 640, h: 640, t: "Every place has a rhythm", s: "El salón" },
+    { img: "assets/img/ig/caballo.webp", w: 615, h: 614, t: "Just the two of us", s: "Reservá tu mesa" },
+    { img: "assets/img/ig/mollejas.webp", w: 640, h: 640, t: "Mollejas", s: "Para compartir" },
+    { img: "assets/img/ig/salon-luz.webp", w: 640, h: 640, t: "Bienvenidos a Caudilla", s: "Green Tower · Torre II" },
     { img: "assets/img/ensalada-kale.webp", w: 900, h: 1350, t: "Ensalada de kale", s: "Ensaladas" },
     { img: "assets/img/barra.webp", w: 1400, h: 788, t: "Te esperamos", s: "Torre II · planta baja" },
   ];

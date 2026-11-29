@@ -132,7 +132,7 @@
     const cards = B.featured.map((f) => {
       const it = CAT[f.ref]; const img = f.img || it.img;
       return `<article class="scard${img ? "" : " scard--type"}">
-        ${img ? `<img src="${img}" alt="${esc(it.name)}" width="900" height="1125" loading="lazy">` : `<img class="scard__horse" src="/assets/brand/horse-copper.png" alt="" width="579" height="404" loading="lazy">`}
+        ${img ? `<img src="${img}" alt="${esc(it.name)}" width="900" height="1125" loading="lazy"${f.pos ? ` style="object-position:${f.pos}"` : ""}>` : `<img class="scard__horse" src="/assets/brand/horse-copper.png" alt="" width="579" height="404" loading="lazy">`}
         <span class="scard__tag">${esc(f.tag)}</span>
         <p class="scard__q">“${esc(f.quote)}”</p>
         <h3 class="scard__n">${esc(it.name)}</h3>
@@ -141,7 +141,7 @@
       </article>`;
     });
     // add the Ensalada Palermo & Kale photo cards (real photos of real items)
-    for (const id of ["ensalada-palermo", "asado-de-tira"]) {
+    for (const id of ["ensalada-palermo", "ensalada-kale"]) {
       const it = CAT[id];
       cards.push(`<article class="scard"><img src="${it.img}" alt="${esc(it.name)}" width="900" height="1350" loading="lazy"><span class="scard__tag">${esc(it.catName)}</span><h3 class="scard__n">${esc(it.name)}</h3><p style="margin:0 0 14px;font-size:.88rem;opacity:.75">${esc(it.desc || "Carnes a la parrilla.")}</p><div class="scard__row"><span class="price">${money(it.price)}</span><button class="plus" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}"><svg><use href="#i-plus"/></svg></button></div></article>`);
     }
@@ -380,7 +380,7 @@
     const st = B.story;
     $("#story").innerHTML = `<p class="eyebrow" style="color:var(--mustard)">${esc(st.eyebrow)}</p><h2 class="display" id="stT">${esc(st.title.replace("El Arriero", ""))}<span class="hl">El Arriero</span></h2>${st.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}<ol class="timeline">${st.timeline.map((t) => `<li><b>${esc(t.year)}</b><span>${esc(t.text)}</span></li>`).join("")}</ol><p style="margin-top:30px"><a class="btn btn--ghost" href="${C.parentInstagram}" target="_blank" rel="noopener">Conocé @elarriero.bo ↗</a></p>`;
     const feedEl = $("#feed"); if (feedEl) feedEl.innerHTML = B.gallery.map((g) => `<a href="${g.url}" target="_blank" rel="noopener" aria-label="${esc(g.alt)} (Instagram)"><img src="${g.img}" alt="${esc(g.alt)}" width="900" height="1125" loading="lazy"></a>`).join("");
-    $("#quotes").innerHTML = B.posts.slice(0, 6).map((p) => `<a href="${p.url}" target="_blank" rel="noopener">“${esc(p.caption)}”<small>Ver en Instagram ↗</small></a>`).join("");
+    $("#quotes").innerHTML = B.posts.map((p) => `<a class="igpost" href="${p.url}" target="_blank" rel="noopener" aria-label="${esc(p.caption)} (Instagram)"><img src="${p.img}" alt="" width="640" height="640" loading="lazy"><span>“${esc(p.caption)}”<small>Ver en Instagram ↗</small></span></a>`).join("");
     const groups = [
       ["Carta", B.menu.map((c) => [`#carta`, c.name, c.id])],
       ["Reservas", [["#reservas", "Reservar mesa"], [C.reservations, "Reserva online ↗"], ["#reservas", "Pickup"], ["#reservas", "Eventos"]]],
