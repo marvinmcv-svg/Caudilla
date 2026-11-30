@@ -51,10 +51,14 @@ html.intro-on { overflow: hidden; }
 .hero__scroll { display: none; position: absolute; z-index: 5; left: 50%; bottom: 96px; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; color: rgba(244,239,228,.7); font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; text-decoration: none; }
 .hero__scroll::after { content: ""; width: 1px; height: 46px; background: linear-gradient(var(--mustard), transparent); animation: drip 2s ease-in-out infinite; transform-origin: top; }
 @media (max-width: 860px) {
-  .slide { padding: 150px 0 120px; min-height: 92svh; display: flex; align-items: flex-end; }
-  .slide__in { width: 100%; }
-  .slide__photo { width: 100%; bottom: auto; height: 74%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
-  .slide__shade { background: linear-gradient(0deg, rgba(7,18,13,.97) 18%, rgba(7,18,13,.35) 60%, rgba(7,18,13,.55) 100%); }
+  /* phones: the dish gets the top of the screen on its own; the copy starts where the photo fades out */
+  .slide { --ph: calc(var(--tick) + clamp(320px, 58svh, 540px)); padding: calc(var(--ph) - 80px) 0 104px; min-height: 0; display: block; }
+  .slide__in { width: 100%; align-items: start; min-height: 0; }
+  .slide__photo { width: 100%; bottom: auto; height: var(--ph); -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }
+  .slide__photo img { height: 100%; transform: none; object-position: var(--mpos, 50% 50%) !important; }
+  .slide.is-active .slide__photo img { animation: kbMob 9s ease-out forwards; }
+  .slide__shade { background: linear-gradient(180deg, rgba(7,18,13,.78) 0, rgba(7,18,13,.25) calc(var(--tick) + 150px), transparent calc(var(--tick) + 190px)),
+                              linear-gradient(0deg, var(--wine) 0, var(--wine) calc(100% - var(--ph) + 40px), rgba(7,18,13,.55) calc(100% - var(--ph) + 110px), transparent calc(100% - var(--ph) + 170px)); }
   .slide__media { display: none; }
   .slide__title { font-size: clamp(3rem, 15vw, 5rem); }
   .hero__scroll { display: none; }
@@ -121,7 +125,10 @@ html.intro-on { overflow: hidden; }
   .night__pin { position: relative; height: auto; padding: 90px 0; }
   .night__track { overflow-x: auto; scroll-snap-type: x mandatory; padding-right: var(--gut); scrollbar-width: none; transform: none !important; }
   .night__track::-webkit-scrollbar { display: none; }
-  .shot { height: 62vh; scroll-snap-align: start; }
+  /* phones: every card the same 4:5 frame that fits the screen, cropped around the subject */
+  .shot { height: auto; width: min(78vw, 360px); aspect-ratio: 4 / 5; scroll-snap-align: start; }
+  .shot img { width: 100%; height: 100%; object-position: var(--p, 50% 50%); }
+  .shot--word { width: min(78vw, 360px); }
   .shot:nth-child(n) { transform: none; }
   .night__bar { display: none; }
 }
@@ -157,6 +164,7 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes wipeR { to { clip-path: inset(0 0 0 0); } }
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kbMob { from { transform: scale(1.08); } to { transform: scale(1); } }
 @keyframes kbIn { from { transform: scale(1.18) translate3d(0, 0, 0); } to { transform: scale(1.02) translate3d(-1.5%, -2%, 0); } }
 @keyframes charUp { to { transform: none; opacity: 1; } }
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }

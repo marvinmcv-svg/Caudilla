@@ -106,30 +106,26 @@
 
   /* ---------- pinned horizontal gallery ---------- */
   const SHOTS = [
-    { img: "assets/img/ig/dinner.webp", w: 640, h: 640, t: "Dinner, the Caudilla way", s: "Carnes a la parrilla" },
+    { img: "assets/img/ig/dinner.webp", w: 640, h: 640, p: "70% 50%", t: "Dinner, the Caudilla way", s: "Carnes a la parrilla" },
     { img: "assets/img/cena.webp", w: 900, h: 1350, t: "La mesa puesta", s: "Kale · asado de tira" },
     { img: "assets/img/asado-de-tira.webp", w: 900, h: 1350, t: "Asado de tira", s: "Carnes a la parrilla" },
-    { img: "assets/img/brindis.webp", w: 900, h: 1350, t: "Shaken or stirred?", s: "Bar" },
+    { img: "assets/img/brindis.webp", w: 900, h: 1350, p: "50% 30%", t: "Shaken or stirred?", s: "Bar" },
     { word: "Lo bueno siempre se comparte." },
-    { img: "assets/img/ig/espresso-martini.webp", w: 640, h: 640, t: "Espresso martini", s: "Bar" },
-    { img: "assets/img/sando-caudilla.webp", w: 900, h: 1026, t: "Sando Caudilla", s: "Para compartir" },
-    { img: "assets/img/ig/kfc.webp", w: 640, h: 640, t: "Korean Fried Chicken", s: "Picante" },
+    { img: "assets/img/ig/espresso-martini.webp", w: 640, h: 640, p: "45% 50%", t: "Espresso martini", s: "Bar" },
+    { img: "assets/img/sando-caudilla.webp", w: 900, h: 1026, p: "50% 50%", t: "Sando Caudilla", s: "Para compartir" },
     { img: "assets/img/steak-fries.webp", w: 900, h: 1350, t: "Steak & Fries", s: "Comfort food" },
-    { img: "assets/img/taquitos.webp", w: 900, h: 1084, t: "Se come con las manos", s: "Taquitos" },
+    { img: "assets/img/taquitos.webp", w: 900, h: 1084, p: "40% 50%", t: "Se come con las manos", s: "Taquitos" },
     { img: "assets/img/ensalada-palermo.webp", w: 900, h: 1350, t: "Ensalada Palermo", s: "Ensaladas" },
-    { img: "assets/img/salon.webp", w: 1200, h: 1200, t: "El salón", s: "Green Tower · Equipetrol" },
-    { img: "assets/img/ig/ritmo.webp", w: 640, h: 640, t: "Every place has a rhythm", s: "El salón" },
-    { img: "assets/img/ig/caballo.webp", w: 615, h: 614, t: "Just the two of us", s: "Reservá tu mesa" },
-    { img: "assets/img/ig/mollejas.webp", w: 640, h: 640, t: "Mollejas", s: "Para compartir" },
-    { img: "assets/img/ig/salon-luz.webp", w: 640, h: 640, t: "Bienvenidos a Caudilla", s: "Green Tower · Torre II" },
+    { img: "assets/img/salon.webp", w: 1200, h: 1200, p: "18% 50%", t: "El salón", s: "Green Tower · Equipetrol" },
+    { img: "assets/img/ig/salon-luz.webp", w: 640, h: 640, p: "50% 50%", t: "Bienvenidos a Caudilla", s: "Green Tower · Torre II" },
     { img: "assets/img/ensalada-kale.webp", w: 900, h: 1350, t: "Ensalada de kale", s: "Ensaladas" },
-    { img: "assets/img/barra.webp", w: 1400, h: 788, t: "Te esperamos", s: "Torre II · planta baja" },
+    { img: "assets/img/barra.webp", w: 1400, h: 788, p: "62% 50%", t: "Te esperamos", s: "Torre II · planta baja" },
   ];
   const track = $("#nightTrack"), night = $("#noche");
   if (track && night) {
     track.innerHTML = SHOTS.map((s) => s.word
       ? `<figure class="shot shot--word"><div><img src="/assets/brand/horse-copper.png" width="579" height="404" alt="" loading="lazy"><p>${s.word}</p></div></figure>`
-      : `<figure class="shot" data-cursor="Ver"><img src="/${s.img}" width="${s.w}" height="${s.h}" alt="${s.t}" loading="lazy"><figcaption><small>${s.s}</small><b>${s.t}</b></figcaption></figure>`).join("");
+      : `<figure class="shot" data-cursor="Ver"><img src="/${s.img}" width="${s.w}" height="${s.h}" alt="${s.t}" loading="lazy" decoding="async"${s.p ? ` style="--p:${s.p}"` : ""}><figcaption><small>${s.s}</small><b>${s.t}</b></figcaption></figure>`).join("");
     const photos = SHOTS.filter((s) => !s.word).length;
     const pinned = () => !reduced && innerWidth > 760;
     let dist = 0;
@@ -149,6 +145,15 @@
     addEventListener("resize", () => { size(); onScroll(); });
     addEventListener("load", () => { size(); onScroll(); });
     size(); scrollers.push(onScroll);
+    // swipe mode (phones / reduced motion): count the photo cards as they snap into place
+    const count = $("#nightCount"); count.textContent = `01 / ${photos}`;
+    track.addEventListener("scroll", () => {
+      if (pinned()) return;
+      const figs = [...track.children], x = track.scrollLeft + 24;
+      const at = figs.findIndex((f) => f.offsetLeft + f.offsetWidth / 2 > x);
+      const n = figs.slice(0, Math.max(0, at) + 1).filter((f) => !f.classList.contains("shot--word")).length;
+      count.textContent = `${String(Math.min(photos, Math.max(1, n))).padStart(2, "0")} / ${photos}`;
+    }, { passive: true });
   }
 
   /* ---------- kinetic marquee + parallax (one rAF loop) ---------- */

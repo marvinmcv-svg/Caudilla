@@ -70,7 +70,7 @@
         { id: "chorizo", name: "Chorizo", price: 22, desc: "" },                                           // M
         { id: "morcilla", name: "Morcilla", price: 16, desc: "" },                                         // M
         { id: "palta-parrilla", name: "Palta a la parrilla", price: 44, desc: "", veg: true },              // M
-        { id: "mollejas-chimichurri", name: "Mollejas seleccionadas a la parrilla", price: 64, desc: "Con chimichurri", hot: true, img: "assets/img/ig/mollejas.webp" }, // M · IG Dff6uM5tlX5
+        { id: "mollejas-chimichurri", name: "Mollejas seleccionadas a la parrilla", price: 64, desc: "Con chimichurri", hot: true }, // M · IG Dff6uM5tlX5 (photo is mostly a chef jacket: left out)
         { id: "mollejas-teriyaki", name: "Mollejas seleccionadas con salsa teriyaki", price: 70, desc: "Caramelizadas con salsa teriyaki y ají gusanito", spicy: true }, // M
         { id: "rinones", name: "Riñones a la parrilla", price: 48, desc: "Con chimichurri" },               // M
         { id: "chinchulines", name: "Chinchulines a la parrilla", price: 52, desc: "Con chimichurri" },      // M
@@ -153,16 +153,16 @@
     // Hero banners (prices must match the menu above).
     banners: [
       { ref: "asado-de-tira", kicker: "Carnes a la parrilla", title: ["Asado", "de tira"], line: "En tabla, con la carne de siempre de El Arriero, desde 1989.", img: "assets/hero/asado-de-tira.webp", mimg: "assets/hero/m/asado-de-tira.webp", tone: "dark", bg: "#0b0d0b", pos: "50% 62%" },
-      { ref: "steak-fries", kicker: "Comfort food", title: ["Steak", "& Fries"], line: "Caudilla, Stroganoff, chorellana o 3 pimientas. Vos elegís la salsa.", img: "assets/hero/steak-fries.webp", tone: "dark", bg: "#2a1a0c", pos: "50% 40%" },
-      { ref: null, from: 74, cat: "compartir", kicker: "Se come con las manos", title: ["Taquitos", "de la casa"], line: "Ribeye, portobello o adobados de picaña. Cebolla encurtida y chipotle.", img: "assets/hero/taquitos.webp", tone: "dark", bg: "#1a0503", pos: "50% 50%" },
-      { ref: "sando-caudilla", kicker: "Para compartir", title: ["Sando", "Caudilla"], line: "Katsu sando con churrasco de filet y salsa tonkatsu.", img: "assets/hero/sando-caudilla.webp", tone: "dark", bg: "#1c0f06", pos: "50% 45%" },
-      { ref: null, kicker: "Just the two of us", title: ["Tu mesa", "te espera"], line: "Reservá tu espacio y brindá the Caudilla way.", img: "assets/hero/brindis.webp", tone: "dark", bg: "#000700", pos: "50% 30%" },
+      { ref: "steak-fries", kicker: "Comfort food", title: ["Steak", "& Fries"], line: "Caudilla, Stroganoff, chorellana o 3 pimientas. Vos elegís la salsa.", mpos: "50% 42%", img: "assets/hero/steak-fries.webp", tone: "dark", bg: "#2a1a0c", pos: "50% 40%" },
+      { ref: null, from: 74, cat: "compartir", kicker: "Se come con las manos", title: ["Taquitos", "de la casa"], line: "Ribeye, portobello o adobados de picaña. Cebolla encurtida y chipotle.", mpos: "45% 52%", img: "assets/hero/taquitos.webp", tone: "dark", bg: "#1a0503", pos: "50% 50%" },
+      { ref: "sando-caudilla", kicker: "Para compartir", title: ["Sando", "Caudilla"], line: "Katsu sando con churrasco de filet y salsa tonkatsu.", mpos: "50% 48%", img: "assets/hero/sando-caudilla.webp", tone: "dark", bg: "#1c0f06", pos: "50% 45%" },
+      { ref: null, kicker: "Just the two of us", title: ["Tu mesa", "te espera"], line: "Reservá tu espacio y brindá the Caudilla way.", mpos: "50% 18%", img: "assets/hero/brindis.webp", tone: "dark", bg: "#000700", pos: "50% 30%" },
     ],
 
     // Featured / signatures (from IG captions)
     featured: [
       { ref: "steak-fries", tag: "Comfort food", quote: "The kind of craving you don't ignore", url: "https://instagram.com/p/Df8R81gBtB7", img: "assets/img/ig/steak-stroganoff.webp", pos: "50% 80%" },
-      { ref: "mollejas-chimichurri", tag: "Para compartir", quote: "Mollejas done the Caudilla way", url: "https://instagram.com/p/Dff6uM5tlX5", pos: "50% 100%" },
+      { ref: "mollejas-chimichurri", tag: "Para compartir", quote: "Mollejas done the Caudilla way", url: "https://instagram.com/p/Dff6uM5tlX5" },
       { ref: "kfc", tag: "Picante", quote: "Korean Fried Chicken, the Caudilla way", url: "https://instagram.com/p/Dfx6Ty5Oxkx", pos: "50% 95%" },
       { ref: "sando-caudilla", tag: "Para compartir", quote: "Love at first sight is cute", url: "https://instagram.com/p/DZpq1kkpsse", img: "assets/img/ig/sando-cerca.webp", pos: "50% 75%" },
       { ref: "asado-de-tira", tag: "Carnes a la parrilla", quote: "La carne es siempre igual de buena", url: "https://instagram.com/p/DOPNjwvklaX", img: "assets/img/ig/asado-mesa.webp", pos: "50% 60%" },
@@ -198,12 +198,10 @@
     posts: [
       { url: "https://instagram.com/p/Df8R81gBtB7", img: "assets/img/ig/steak-stroganoff.webp", caption: "Steak & Fries a la Stroganoff, the kind of craving you don't ignore." },
       { url: "https://instagram.com/p/De0FS6EFOzc", img: "assets/img/ig/martini.webp", caption: "Shaken or stirred? Olive or twist? Have it your way." },
-      { url: "https://instagram.com/p/Dfx6Ty5Oxkx", img: "assets/img/ig/kfc.webp", caption: "KFC - Korean Fried Chicken, the Caudilla way 🌶️" },
-      { url: "https://instagram.com/p/DfqIAsFNP27", img: "assets/img/ig/caballo.webp", caption: "Just the two of us. 🍸🐎" },
-      { url: "https://instagram.com/p/Dff6uM5tlX5", img: "assets/img/ig/mollejas.webp", caption: "Mollejas done the Caudilla way. 🍸🐎" },
+      { url: "https://instagram.com/p/DZpq1kkpsse", img: "assets/img/ig/sando-cerca.webp", caption: "Love at first sight is cute." },
+      { url: "https://instagram.com/p/DOPNjwvklaX", img: "assets/img/ig/asado-mesa.webp", caption: "La carne es siempre igual de buena." },
       { url: "https://instagram.com/p/DcZugj9O3au", img: "assets/img/ig/espresso-martini.webp", caption: "Dinner, the Caudilla way." },
       { url: "https://instagram.com/p/DWzo75eDqCW", img: "assets/img/ig/vibe.webp", caption: "Caudilla is not just a place, it's a vibe. 🍸🐎" },
-      { url: "https://instagram.com/p/DOdxRXkji9k", img: "assets/img/ig/mediodia.webp", caption: "Los mediodías en Caudilla tienen un gustito diferente." },
     ],
 
     gallery: [

@@ -53,6 +53,16 @@ test.describe("page load & health", () => {
     expect(page.locator("h1")).toHaveCount(1);
     const res = await page.request.get("/site.webmanifest");
     expect(res.ok()).toBeTruthy();
+    // El Arriero in the tab title; every icon, the manifest icons and the link-preview image exist
+    await expect(page).toHaveTitle(/El Arriero/);
+    const icons = await page.$$eval('link[rel~="icon"], link[rel="apple-touch-icon"]', (ls) => ls.map((l) => l.getAttribute("href")));
+    const manifest = await res.json();
+    const og = new URL(await page.locator('meta[property="og:image"]').getAttribute("content")).pathname;
+    for (const href of [...icons, ...manifest.icons.map((i) => i.src), og]) {
+      const r = await page.request.get(href);
+      expect(r.ok(), href).toBeTruthy();
+      expect(r.headers()["content-type"], href).toMatch(/^image\//);
+    }
   });
 
   test("intro curtain plays once then gets out of the way", async ({ page }) => {
@@ -447,6 +457,25 @@ test.describe("info & accessibility", () => {
     }));
     expect(cards.length).toBeGreaterThanOrEqual(5);
     expect(cards.filter((c) => !c.ok).map((c) => c.name)).toEqual([]);
+    // nothing outside the swipe rows pokes past the screen edge (after scrolling, so slide-in reveals have settled)
+    const H = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < H; y += 500) await page.evaluate((v) => scrollTo(0, v), y);
+    await page.waitForTimeout(1600);
+    const spill = await page.$$eval("img", (xs) => xs.filter((i) => !i.closest("#nightTrack, #sigRail, .slides, .intro, .peek, .chat, .mnav, .drawer")).filter((i) => {
+      const r = i.getBoundingClientRect(); return r.width && (r.left < -2 || r.right > innerWidth + 2);
+    }).map((i) => i.src));
+    expect(spill).toEqual([]);
+    if ((page.viewportSize() || {}).width <= 760) {
+      // phones: every gallery card fits on screen, and the hero dish is not under the title
+      const wide = await page.$$eval("#nightTrack .shot", (xs) => xs.filter((x) => x.getBoundingClientRect().width > innerWidth - 16).length);
+      expect(wide).toBe(0);
+      await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+      const gap = await page.evaluate(() => {
+        const s = document.querySelector(".slide.is-active"), ph = s.querySelector(".slide__photo").getBoundingClientRect();
+        return s.querySelector(".kicker").getBoundingClientRect().top - (ph.top + ph.height * 0.6);
+      });
+      expect(gap).toBeGreaterThan(0);
+    }
   });
 
   test("reduced motion: content is visible with no intro", async ({ browser }, info) => {
