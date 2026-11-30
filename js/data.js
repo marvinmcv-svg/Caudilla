@@ -161,11 +161,11 @@
 
     // Featured / signatures (from IG captions)
     featured: [
-      { ref: "steak-fries", tag: "Comfort food", quote: "The kind of craving you don't ignore", url: "https://instagram.com/p/Df8R81gBtB7", img: "assets/img/ig/steak-stroganoff.webp" },
+      { ref: "steak-fries", tag: "Comfort food", quote: "The kind of craving you don't ignore", url: "https://instagram.com/p/Df8R81gBtB7", img: "assets/img/ig/steak-stroganoff.webp", pos: "50% 80%" },
       { ref: "mollejas-chimichurri", tag: "Para compartir", quote: "Mollejas done the Caudilla way", url: "https://instagram.com/p/Dff6uM5tlX5", pos: "50% 100%" },
-      { ref: "kfc", tag: "Picante", quote: "Korean Fried Chicken, the Caudilla way", url: "https://instagram.com/p/Dfx6Ty5Oxkx" },
-      { ref: "sando-caudilla", tag: "Para compartir", quote: "Love at first sight is cute", url: "https://instagram.com/p/DZpq1kkpsse", img: "assets/img/ig/sando-cerca.webp" },
-      { ref: "asado-de-tira", tag: "Carnes a la parrilla", quote: "La carne es siempre igual de buena", url: "https://instagram.com/p/DOPNjwvklaX", img: "assets/img/ig/asado-mesa.webp" },
+      { ref: "kfc", tag: "Picante", quote: "Korean Fried Chicken, the Caudilla way", url: "https://instagram.com/p/Dfx6Ty5Oxkx", pos: "50% 95%" },
+      { ref: "sando-caudilla", tag: "Para compartir", quote: "Love at first sight is cute", url: "https://instagram.com/p/DZpq1kkpsse", img: "assets/img/ig/sando-cerca.webp", pos: "50% 75%" },
+      { ref: "asado-de-tira", tag: "Carnes a la parrilla", quote: "La carne es siempre igual de buena", url: "https://instagram.com/p/DOPNjwvklaX", img: "assets/img/ig/asado-mesa.webp", pos: "50% 60%" },
     ],
 
     // Plain facts for the assistant

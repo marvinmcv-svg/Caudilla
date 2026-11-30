@@ -129,10 +129,12 @@
 
   /* ---------------- signatures ---------------- */
   function renderSignatures() {
+    // 5:4 photo window above the text; pos = which part of the photo stays in frame
+    const photo = (src, alt, pos) => `<div class="scard__ph"><img src="/${src.replace(/^\//, "")}" alt="${esc(alt)}" width="640" height="512" loading="lazy" decoding="async"${pos ? ` style="object-position:${pos}"` : ""}></div>`;
     const cards = B.featured.map((f) => {
       const it = CAT[f.ref]; const img = f.img || it.img;
-      return `<article class="scard${img ? "" : " scard--type"}">
-        ${img ? `<img src="${img}" alt="${esc(it.name)}" width="900" height="1125" loading="lazy"${f.pos ? ` style="object-position:${f.pos}"` : ""}>` : `<img class="scard__horse" src="/assets/brand/horse-copper.png" alt="" width="579" height="404" loading="lazy">`}
+      return `<article class="scard${img ? " scard--photo" : " scard--type"}">
+        ${img ? photo(img, it.name, f.pos) : `<img class="scard__horse" src="/assets/brand/horse-copper.png" alt="" width="579" height="404" loading="lazy">`}
         <span class="scard__tag">${esc(f.tag)}</span>
         <p class="scard__q">“${esc(f.quote)}”</p>
         <h3 class="scard__n">${esc(it.name)}</h3>
@@ -143,7 +145,7 @@
     // add the Ensalada Palermo & Kale photo cards (real photos of real items)
     for (const id of ["ensalada-palermo", "ensalada-kale"]) {
       const it = CAT[id];
-      cards.push(`<article class="scard"><img src="${it.img}" alt="${esc(it.name)}" width="900" height="1350" loading="lazy"><span class="scard__tag">${esc(it.catName)}</span><h3 class="scard__n">${esc(it.name)}</h3><p style="margin:0 0 14px;font-size:.88rem;opacity:.75">${esc(it.desc || "Carnes a la parrilla.")}</p><div class="scard__row"><span class="price">${money(it.price)}</span><button class="plus" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}"><svg><use href="#i-plus"/></svg></button></div></article>`);
+      cards.push(`<article class="scard scard--photo">${photo(it.img, it.name, "50% 55%")}<span class="scard__tag">${esc(it.catName)}</span><h3 class="scard__n">${esc(it.name)}</h3><p style="margin:0 0 14px;font-size:.88rem;opacity:.75">${esc(it.desc || "Carnes a la parrilla.")}</p><div class="scard__row"><span class="price">${money(it.price)}</span><button class="plus" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}"><svg><use href="#i-plus"/></svg></button></div></article>`);
     }
     const rail = $("#sigRail"); rail.innerHTML = cards.join("");
     const [prev, next] = $$("[data-rail]");

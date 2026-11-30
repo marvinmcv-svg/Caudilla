@@ -430,6 +430,25 @@ test.describe("info & accessibility", () => {
     await expect(page).toHaveURL(/#main$/);
   });
 
+  test("every photo loads, and signature dishes are not hidden under the card text", async ({ page }) => {
+    const broken = [];
+    page.on("response", (r) => { if (r.request().resourceType() === "image" && r.status() >= 400) broken.push(r.url()); });
+    await open(page);
+    // force lazy images to load, then check each decoded
+    await page.$$eval("img[loading=lazy]", (xs) => xs.forEach((i) => (i.loading = "eager")));
+    await page.waitForFunction(() => [...document.images].filter((i) => i.getAttribute("src")).every((i) => i.complete), null, { timeout: 15_000 });
+    const unloaded = await page.$$eval("img", (xs) => xs.filter((i) => i.getAttribute("src") && !i.naturalWidth).map((i) => i.src));
+    expect(unloaded).toEqual([]);
+    expect(broken).toEqual([]);
+    // signature photos sit above the text block, never behind it
+    const cards = await page.$$eval("#sigRail .scard", (cs) => cs.filter((c) => c.querySelector("img:not(.scard__horse)")).map((c) => {
+      const ph = c.querySelector("img:not(.scard__horse)").getBoundingClientRect(), tx = c.querySelector(".scard__n").getBoundingClientRect();
+      return { name: c.querySelector(".scard__n").textContent, ok: ph.height >= 40 && tx.top >= ph.bottom - 1 };
+    }));
+    expect(cards.length).toBeGreaterThanOrEqual(5);
+    expect(cards.filter((c) => !c.ok).map((c) => c.name)).toEqual([]);
+  });
+
   test("reduced motion: content is visible with no intro", async ({ browser }, info) => {
     const ctx = await browser.newContext({ ...info.project.use, reducedMotion: "reduce" });
     const page = await ctx.newPage();
