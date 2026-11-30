@@ -53,6 +53,16 @@ test.describe("page load & health", () => {
     expect(page.locator("h1")).toHaveCount(1);
     const res = await page.request.get("/site.webmanifest");
     expect(res.ok()).toBeTruthy();
+    // El Arriero in the tab title; every icon, the manifest icons and the link-preview image exist
+    await expect(page).toHaveTitle(/El Arriero/);
+    const icons = await page.$$eval('link[rel~="icon"], link[rel="apple-touch-icon"]', (ls) => ls.map((l) => l.getAttribute("href")));
+    const manifest = await res.json();
+    const og = new URL(await page.locator('meta[property="og:image"]').getAttribute("content")).pathname;
+    for (const href of [...icons, ...manifest.icons.map((i) => i.src), og]) {
+      const r = await page.request.get(href);
+      expect(r.ok(), href).toBeTruthy();
+      expect(r.headers()["content-type"], href).toMatch(/^image\//);
+    }
   });
 
   test("intro curtain plays once then gets out of the way", async ({ page }) => {
